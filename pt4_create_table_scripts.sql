@@ -9,7 +9,7 @@ create table Chaîne_Hôtelière(
     Nom_Chaîne		varchar(255), 
 Nombre_hôtels		integer  NOT NULL CHECK(Nombre_hôtels >= 0), 
 Adresse varchar(255) NOT NULL UNIQUE,
-	 primary key (Nom_Chaîne),
+	 primary key (Nom_Chaîne)
 );
 
 create table Chaîne_Courriels (
@@ -34,8 +34,7 @@ Adresse varchar(255) NOT NULL UNIQUE,
 Prénom varchar(255) NOT NULL,
 Nom_Milieu varchar(255),
 Nom_Famille varchar(255) NOT NULL,
-primary key (NAS),
-CONSTRAINT Adresse UNIQUE (Numéro_de_rue, Nom_de_rue, Numéro_dappartement, Ville, Région, Pays, Code_postal)
+primary key (NAS)
 );
 
 create table Client (
@@ -66,8 +65,7 @@ primary key (Nom_Hôtel),
 foreign key (Nom_Chaîne) references Chaîne_Hôtelière (Nom_Chaîne)
 on delete cascade,
 foreign key (NAS) references Employé (NAS)
-on delete set null,
-CONSTRAINT Adresse UNIQUE (Numéro_de_rue, Nom_de_rue, Numéro_dappartement, Ville, Région, Pays, Code_postal)
+on delete set NULL
 );
 
 create table Hôtel_Téléphones (
@@ -93,17 +91,19 @@ on delete cascade
 create table Chambre_Problème (
 Numéro integer,
 Problème varchar(255),
+Nom_Hôtel varchar(255),
 primary key (Numéro, Problème),
-foreign key (Numéro) references Chambre (Numéro)
-on delete cascade
+foreign key (Numéro, Nom_Hôtel) references Chambre (Numéro, Nom_Hôtel)
+    on delete cascade
 );
 
 create table Chambre_Commodité (
 Numéro integer,
 Commodité varchar(255),
+Nom_Hôtel varchar(255),
 primary key (Numéro, Commodité),
-foreign key (Numéro) references Chambre (Numéro)
-on delete cascade
+foreign key (Numéro, Nom_Hôtel) references Chambre (Numéro, Nom_Hôtel)
+    on delete cascade
 );
 
 create table Location (
@@ -122,4 +122,3 @@ create table Location (
     foreign key (NAS_Employé) references Employé (NAS)
     on delete set null
 );
-
