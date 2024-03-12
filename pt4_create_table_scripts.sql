@@ -24,7 +24,7 @@ create table ChaineHoteliere_NumeroTelephone (
 	nomChaine varchar(255),
 	numeroTelephone varchar(255),
 	primary key (numeroTelephone),
-	foreign key (nomChaine) references ChaineHoteliere (nomCHaine)
+	foreign key (nomChaine) references ChaineHoteliere (nomChaine)
 	on delete cascade
 );
 
@@ -80,7 +80,7 @@ create table Chambre (
 	prix Decimal(11,2) NOT NULL,
 	capacite integer NOT NULL CHECK(capacite >= 0),
 	peutEtreEntendue Bool NOT NULL,
-	vue varchar(255) NOT NULL CHECK(vue in ('Montagne', 'Mer', 'Aucun')),
+	vue varchar(255) NOT NULL CHECK(vue in ('MONTAGNE', 'MER', 'AUCUN')),
 	nomHotel varchar(255),
 	primary key (numero, nomHotel),
 	foreign key (nomHotel) references Hotel (nomHotel)
