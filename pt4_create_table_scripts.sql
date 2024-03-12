@@ -58,7 +58,7 @@ create table Hôtel (
     Nom_Chaîne		varchar(255) NOT NULL UNIQUE, 
 Classification integer NOT NULL CHECK(Classification >= 0 and Classification <= 5), 
 Adresse varchar(255) NOT NULL UNIQUE,
-Adresse_Électronique varchar(255) NOT NULL,
+Adresse_Électronique varchar(255) NOT NULL UNIQUE,
 Numéro_de_Chambres integer NOT NULL CHECK(Numéro_de_Chambres >= 0),
 NAS numeric(9,0),
 primary key (Nom_Hôtel),
@@ -78,10 +78,10 @@ create table Hôtel_Téléphones (
 
 create table Chambre (
     Numéro integer CHECK(Numéro >= 0),
-    Prix Float(2) NOT NULL,
+    Prix Decimal(11,2) NOT NULL,
     Capacité integer NOT NULL CHECK(Capacité >= 0),
     Peut_être_étendue Bool NOT NULL,
-    Vue varchar(255) NOT NULL,
+    Vue varchar(255) NOT NULL CHECK(Vue in ('Montagne', 'Mer', 'Aucun')),
     Nom_Hôtel varchar(255),
     primary key (Numéro, Nom_Hôtel),
     foreign key (Nom_Hôtel) references Hôtel (Nom_Hôtel)
