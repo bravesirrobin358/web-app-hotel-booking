@@ -1,10 +1,3 @@
-progress:
-./1. standard insert values
-./2. null&unique modifiers
-./3. contraints (except employee hotel thing)
-./4. look into 'on delete set null/ cascade'
-5. Get pgadmin to work
-
 create table ChaineHoteliere(
 	nomChaine varchar(255) NOT NULL UNIQUE, 
 	nombreHotels integer NOT NULL CHECK(nombreHotels >= 0), 
@@ -50,8 +43,7 @@ create table Employe (
 	hotelStation varchar(255),
 	primary key (nas),
 	foreign key (nas) references Utilisateur(nas)
-	on delete cascade,
-	foreign key (hotelStation) references Hotel(nomHotel)
+	on delete cascade
 );
 
 create table Hotel (
@@ -67,6 +59,16 @@ create table Hotel (
 	on delete cascade,
 	foreign key (nasGestionnaire) references Employe (nas)
 	on delete set NULL
+);
+
+create table Travaille (
+	nomHotel varchar(255),
+	nas numeric(9,0),
+	primary key (nas),
+	foreign key (nomHotel) references Hotel(nomHotel)
+	on delete cascade,
+	foreign key (nas) references Employe(nas)
+	on delete cascade
 );
 
 create table Hotel_NumeroTelephone (
