@@ -26,5 +26,5 @@ public class Hotel {
     @Column(name = "nombreChambres")
     private int nombreChambres;
     @Column(name = "nasGestionnaire")
-    private String nasGestionnaire;
+    private int nasGestionnaire;
 }
