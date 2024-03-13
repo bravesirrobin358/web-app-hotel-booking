@@ -5,35 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b10d59ce-0cb7-4522-98b0-cfb2b2064907" name="Changes" comment="Backend setup - in progress, still have to fix things">
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/ChambreId.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/LocationId.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/ChaineHoteliere_Courriel.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/ChaineHoteliere_NumeroTelephone.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Chambre_Commodite.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Chambre_CommoditeId.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Chambre_Probleme.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Chambre_ProblemeId.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/HELP.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/EHotelsApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/EHotelsApplication.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/attributeRelations/ChaineHoteliere_Email.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/attributeRelations/ChaineHoteliere_NumeroTelephone.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/attributeRelations/Chambre_ChambreCommodite.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/attributeRelations/Chambre_ChambreProbleme.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/attributeRelations/Hotel_NumeroTelephone.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/ChaineHoteliere.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/ChaineHoteliere.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Chambre.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Chambre.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Client.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Client.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Employe.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Employe.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Hotel.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Hotel.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Location.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Location.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Utilisateur.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Utilisateur.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/multiValueAttributes/ChambreCommodite.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/multiValueAttributes/ChambreProbleme.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Email.java" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/multiValueAttributes/NumeroTelephone.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Hotel_NumeroTelephone.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/resources/application.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/test/java/com/CSI2532/eHotels/EHotelsApplicationTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/test/java/com/CSI2532/eHotels/EHotelsApplicationTests.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Projet Partie 1.pdf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/pt4_create_table_scripts.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/documentation/rapport.docx" beforeDir="false" afterPath="$PROJECT_DIR$/documentation/rapport.docx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/documentation/relational.drawio" beforeDir="false" afterPath="$PROJECT_DIR$/documentation/relational.drawio" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/documentation/relational.drawio.png" beforeDir="false" afterPath="$PROJECT_DIR$/documentation/relational.drawio.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/relational.drawio" beforeDir="false" afterPath="$PROJECT_DIR$/relational.drawio" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/relational.drawio.xml" beforeDir="false" afterPath="$PROJECT_DIR$/relational.drawio.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -70,17 +48,17 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "jdk.selected.JAVA_MODULE": "17",
-    "last_opened_file_path": "/Users/catherinechen/Desktop/School/University/2024 Winter Term/CSI 2532/Projet/database1",
-    "project.structure.last.edited": "SDKs",
-    "project.structure.proportion": "0.15",
-    "project.structure.side.proportion": "0.0"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;jdk.selected.JAVA_MODULE&quot;: &quot;17&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/catherinechen/Desktop/School/University/2024 Winter Term/CSI 2532/Projet/database1&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;SDKs&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.15&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.0&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/backend" />
