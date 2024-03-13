@@ -47,9 +47,11 @@ create table Client (
 create table Employe (
 	nas numeric(9,0) NOT NULL UNIQUE,
 	poste varchar(255) NOT NULL,
+	hotelStation varchar(255),
 	primary key (nas),
 	foreign key (nas) references Utilisateur(nas)
-	on delete cascade
+	on delete cascade,
+	foreign key (hotelStation) references Hotel(nomHotel)
 );
 
 create table Hotel (
@@ -59,11 +61,11 @@ create table Hotel (
 	adresse varchar(255) NOT NULL UNIQUE,
 	courriel varchar(255) NOT NULL UNIQUE,
 	nombreChambres integer NOT NULL CHECK(nombreChambres >= 0),
-	nas numeric(9,0),
+	nasGestionnaire numeric(9,0),
 	primary key (nomHotel),
 	foreign key (nomChaine) references ChaineHoteliere (nomChaine)
 	on delete cascade,
-	foreign key (nas) references Employe (nas)
+	foreign key (nasGestionnaire) references Employe (nas)
 	on delete set NULL
 );
 
