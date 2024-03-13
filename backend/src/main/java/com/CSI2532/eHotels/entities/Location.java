@@ -20,5 +20,5 @@ public class Location {
     @Column(name = "nasClient")
     private int nasClient;
     @Column(name = "nasEmploye")
-    private String nasEmploye;
+    private int nasEmploye;
 }
