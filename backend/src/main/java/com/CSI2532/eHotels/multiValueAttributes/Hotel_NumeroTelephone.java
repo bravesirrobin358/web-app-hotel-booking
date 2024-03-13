@@ -1,4 +1,4 @@
-package com.CSI2532.eHotels.entities;
+package com.CSI2532.eHotels.multiValueAttributes;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -9,12 +9,10 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-public class Utilisateur {
+public class Hotel_NumeroTelephone {
+    @Column
+    private String nomHotel;
     @Id
     @Column
-    private int nas;
-    @Column
-    private String nom;
-    @Column
-    private String adresse;
+    private long numeroTelephone;
 }

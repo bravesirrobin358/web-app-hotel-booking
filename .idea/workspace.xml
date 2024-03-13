@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="b10d59ce-0cb7-4522-98b0-cfb2b2064907" name="Changes" comment="Backend setup - in progress, still have to fix things">
+      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/ChambreId.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/LocationId.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/ChaineHoteliere_Courriel.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/ChaineHoteliere_NumeroTelephone.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Chambre_Commodite.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Chambre_CommoditeId.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Chambre_Probleme.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Chambre_ProblemeId.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/HELP.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/EHotelsApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/EHotelsApplication.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/attributeRelations/ChaineHoteliere_Email.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/attributeRelations/ChaineHoteliere_NumeroTelephone.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/attributeRelations/Chambre_ChambreCommodite.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/attributeRelations/Chambre_ChambreProbleme.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/attributeRelations/Hotel_NumeroTelephone.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/ChaineHoteliere.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/ChaineHoteliere.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Chambre.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Chambre.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Client.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Client.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Employe.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Employe.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Hotel.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Hotel.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Location.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Location.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/entities/Utilisateur.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/entities/Utilisateur.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/multiValueAttributes/ChambreCommodite.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/multiValueAttributes/ChambreProbleme.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Email.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/CSI2532/eHotels/multiValueAttributes/NumeroTelephone.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/java/com/CSI2532/eHotels/multiValueAttributes/Hotel_NumeroTelephone.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/resources/application.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/CSI2532/eHotels/EHotelsApplicationTests.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/test/java/com/CSI2532/eHotels/EHotelsApplicationTests.java" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Enum" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="main" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="ProjectErrors" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
+  <component name="ProjectId" id="2dYRgFPnWOpbETxPiGR8ZCmXKoW" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "jdk.selected.JAVA_MODULE": "17",
+    "last_opened_file_path": "/Users/catherinechen/Desktop/School/University/2024 Winter Term/CSI 2532/Projet/database1",
+    "project.structure.last.edited": "SDKs",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.0"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/backend" />
+      <recent name="$PROJECT_DIR$" />
+      <recent name="$PROJECT_DIR$/.idea/Documentation" />
+    </key>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="b10d59ce-0cb7-4522-98b0-cfb2b2064907" name="Changes" comment="" />
+      <created>1710183135937</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1710183135937</updated>
+    </task>
+    <task id="LOCAL-00001" summary="Backend setup - in progress, still have to fix things">
+      <option name="closed" value="true" />
+      <created>1710212321774</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1710212321774</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
+    <servers />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Backend setup - in progress, still have to fix things" />
+    <option name="LAST_COMMIT_MESSAGE" value="Backend setup - in progress, still have to fix things" />
+  </component>
+</project>
