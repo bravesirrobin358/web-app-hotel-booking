@@ -134,4 +134,4 @@ delete from Location;\n")
     for c in rooms:
         f.write(f"insert into Chambre values {tuple(c)};{nl}")
     for c in works_for:
-        f.write(f"insert into travaillePour values {tuple(c)};{nl}")
+        f.write(f"insert into Travaille values {tuple(c)};{nl}")
