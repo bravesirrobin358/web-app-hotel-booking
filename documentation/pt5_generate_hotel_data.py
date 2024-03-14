@@ -99,7 +99,12 @@ for i in ['A', 'B', 'C', 'D', 'E']:
                                    vowels[random.randint(0, 5)],
                                    chr(random.randint(97, 122))])])
 
-            employees.append([nas, postes[random.randint(0,3)]])
+            employees.append([nas, postes[random.randint(0,3)], str(nas)+users[-1][2],
+                             "".join([chr(random.randint(65, 90)),
+                                   vowels[random.randint(0, 5)],
+                                   chr(random.randint(97, 122)),
+                                   vowels[random.randint(0, 5)],
+                                   chr(random.randint(97, 122))])])
             if u == 0:
                 hotels[-1][-1] = nas
             works_for.append([hotels[-1][0], nas])

@@ -40,6 +40,8 @@ create table Client (
 create table Employe (
 	nas numeric(9,0) NOT NULL UNIQUE,
 	poste varchar(255) NOT NULL,
+	nomUtilisateur varchar(255) NOT NULL UNIQUE,
+	motDePasse varchar(255) NOT NULL UNIQUE,
 	primary key (nas),
 	foreign key (nas) references Utilisateur(nas)
 	on delete cascade
