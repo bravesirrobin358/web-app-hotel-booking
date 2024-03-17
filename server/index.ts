@@ -9,6 +9,26 @@ import path from "path";
 const app = express();
 const port = 3000;
 
+declare global {
+	export type Hotel = {
+        nomHotel: string;
+        nomChaine: string;
+        classification: number;
+        adresse: string; 
+        courriel: string;
+        nombreChambres: number;
+        nasGestionnaire: number;
+    }
+
+    export type Chambre = {
+        numero: number;
+        nomHotel: string;
+        prix: number;
+        capacite: number;
+        peutEtreEntendue: boolean;
+        vue: string;
+    }
+}
 
 (async () => {
     // TABLE CREATION
