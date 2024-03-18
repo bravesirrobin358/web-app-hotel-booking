@@ -1,0 +1,47 @@
+@import url("https://fonts.googleapis.com/css2?family=MuseoModerno&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap");
+
+.App {
+  min-height: 100vh;
+  display: "flex";
+}
+
+.header {
+  background-color: white;
+  position: fixed;
+  justify-content: center;
+  color: black;
+  display: "flex";
+  flex-direction: column;
+  justify-content: 'center';
+}
+
+.header-logo-text {
+  font-family: 'MuseoModerno', sans-serif;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: .1rem;
+  margin: 1rem 1rem 0.5rem 0.5rem; /* top right bottom left */
+}
+
+.breadcrumbs-link {
+  color: black;
+  text-decoration-color: black;
+  text-decoration: none;
+}
+
+.children-container {
+  flex: 1 1 auto;
+  margin: 2rem 5rem 3rem 5rem; /* top right bottom left */
+  text-align: center;
+  font-family: 'Rubik', sans-serif;
+  font-weight: 200;
+}
+
+.title {
+  font-size: x-large;
+}
+
+.rooms-container {
+  margin: 2rem 0 3rem 0;
+}

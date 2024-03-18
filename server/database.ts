@@ -1,9 +1,6 @@
-import { Pool } from 'pg';
+import pg from 'pg';
+import "dotenv/config";
 
-export const pool = new Pool({
-  user: 'your_username',
-  password: 'your_password',
-  host: 'localhost',
-  port: 5432, // default Postgres port
-  database: 'eHotels'
+export const pool = new pg.Pool({
+  connectionString: process.env.POSTGRES_CONNECTION_STRING
 });
