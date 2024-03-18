@@ -19,9 +19,15 @@ hotelroute.get("/:hotelName", async (req, res) => {
     res.json({hotel: hotels.rows, rooms: rooms.rows});
 });
 
+// Redirect /:hotelName/chambres to /:hotelName
+hotelroute.get("/:hotelName/chambres", (req, res) => {
+    const { hotelName } = req.params;
+    res.redirect(`/hotels/${hotelName}`);
+});
+
 // Get room by hotel name & room number
-hotelroute.get("/:hotelName/rooms/:roomNumber", async (req, res) => {
-    const room = await pool.query("SELECT * from Chambre WHERE nomHotel = $1 AND numero = $2", 
+hotelroute.get("/:hotelName/chambres/:roomNumber", async (req, res) => {
+    const room = await pool.query<Chambre>("SELECT * from Chambre WHERE nomHotel = $1 AND numero = $2", 
                                   [req.params.hotelName, req.params.roomNumber])
     
     res.json(room.rows);

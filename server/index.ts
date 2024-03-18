@@ -1,13 +1,11 @@
 import express from "express";
+import path from "path";
 import fs from "fs";
 import cors from "cors";
 import { pool } from "./database";
 import { hotelroute } from "./routes/hotels";
-import { loginroute } from "./routes/login";
-import path from "path";
 
 const app = express();
-const port = 3000;
 
 declare global {
 	export type Hotel = {
@@ -27,6 +25,17 @@ declare global {
         capacite: number;
         peutEtreEntendue: boolean;
         vue: string;
+    }
+
+    export type HotelLocation = {
+        dateDebut: Date;
+        dateFin: Date;
+        dateReserve: Date;
+        nasClient: number;
+        numero: number;
+        nomHotel: string;
+        nasEmploye: number;
+        estEnregistre: boolean;
     }
 }
 
@@ -199,12 +208,13 @@ declare global {
     CREATE TABLE IF NOT EXISTS Location 
     (
     dateDebut Date NOT NULL,
-    dateReserve Date,
     dateFin Date NOT NULL,
+    dateReserve Date,
     nasClient NUMERIC(9,0) NOT NULL,
     numero INTEGER NOT NULL,
     nomHotel VARCHAR(255) NOT NULL,
-    nasEmploye NUMERIC(9,0) NOT NULL,
+    nasEmploye NUMERIC(9,0),
+    estEnregistre BOOL,
     PRIMARY KEY (dateDebut, numero, nomHotel),
     FOREIGN KEY (numero, nomHotel) REFERENCES Chambre (numero, nomHotel)
     ON DELETE CASCADE,
@@ -220,12 +230,45 @@ declare global {
     await pool.query(dataInsertion);
 })();
 
+app.post("/login", async (req, res) => {
+    const { username, password } = req.body;
+    const { rows } = await pool.query(
+        "SELECT * from Utilisateur WHERE nomUtilisateur = $1 AND motDePasse = $2",
+        [username, password], 
+    );
+
+    // User + password combo not found
+    if (rows.length === 0) {
+        return res.json({ message: "Invalid username or password." });
+    }
+
+    // Check which role this user is
+    const { nas } = rows[0].nas;
+    const employeQuery = await pool.query("SELECT * FROM Employe WHERE nas = $1", nas);
+    const clientQuery = await pool.query("SELECT * FROM Client WHERE nas = $1", nas);
+
+    if (employeQuery.rows.length > 0) {
+        // User is employee
+        res.json({ role: "employee" })
+    } else if (clientQuery.rows.length > 0) {
+        // User is client
+        res.json({ role: "client" })
+    } else {
+        return res.json({ message: "User not found in employees or clients." });
+    }
+
+    res.json({ message: "Login successful" })
+});
+
 app.use(cors());
 
 // Routes
-app.use("/hotels", hotelroute)
-app.use("/login", loginroute)
+app.use("/hotels", hotelroute);
+app.get(["/", "/home"], (req, res) => {
+    res.redirect("/hotels");
+})
 
+const port = 3000;
 app.listen(port, () => {
     console.log(`eHotels listening on port ${port}`);
 });
