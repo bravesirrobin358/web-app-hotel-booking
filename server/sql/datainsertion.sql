@@ -1,5 +1,5 @@
 /* ChaineHoteliere - 5 chaines, 8 hotels chaque */
-INSERT INTO ChaineHoteliere (nomChaine, nombreHotels, addresseBureauxCentraux)
+INSERT INTO ChaineHoteliere (nomChaine, nombreHotels, adresseBureauxCentraux)
 VALUES
 ('Chaine 1', 8, '400 Sunset Dr, St Thomas, ON N5R 1A4'),
 ('Chaine 2', 8, '69 Dundas St W, Mississauga, ON L5B 1H7'),

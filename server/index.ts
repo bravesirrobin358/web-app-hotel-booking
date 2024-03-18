@@ -8,6 +8,12 @@ import { hotelroute } from "./routes/hotels";
 const app = express();
 
 declare global {
+    export type ChaineHoteliere = {
+        nomChaine: string;
+        nombreHotels: number;
+        adresseBureauxCentraux: string;
+    }
+
 	export type Hotel = {
         nomHotel: string;
         nomChaine: string;
@@ -47,7 +53,7 @@ declare global {
     (
     nomChaine VARCHAR(255) NOT NULL UNIQUE, 
     nombreHotels integer NOT NULL CHECK(nombreHotels >= 0), 
-    addresseBureauxCentraux VARCHAR(255) NOT NULL UNIQUE,
+    adresseBureauxCentraux VARCHAR(255) NOT NULL UNIQUE,
     PRIMARY KEY (nomChaine)
     )
     `);
@@ -264,10 +270,7 @@ app.post("/login", async (req, res) => {
 app.use(cors());
 
 // Routes
-app.use("/hotels", hotelroute);
-app.get(["/", "/home"], (req, res) => {
-    res.redirect("/hotels");
-})
+app.use("/", hotelroute);
 
 const port = 8080;
 app.listen(port, () => {
