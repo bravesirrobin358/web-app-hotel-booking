@@ -63,9 +63,8 @@ declare global {
     CREATE TABLE IF NOT EXISTS ChaineHoteliere_Courriel 
     (
     nomChaine VARCHAR(255) NOT NULL,
-    courriel VARCHAR(255) NOT NULL,
+    courriel VARCHAR(255) NOT NULL UNIQUE,
     PRIMARY KEY (courriel),
-    UNIQUE (nomChaine, courriel),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
     ON DELETE CASCADE
     )
@@ -76,9 +75,8 @@ declare global {
     CREATE TABLE IF NOT EXISTS ChaineHoteliere_NumeroTelephone 
     (
     nomChaine VARCHAR(255) NOT NULL,
-    numeroTelephone BIGINT NOT NULL,
+    numeroTelephone BIGINT NOT NULL UNIQUE,
     PRIMARY KEY (numeroTelephone),
-    UNIQUE (nomChaine, numeroTelephone),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
     ON DELETE CASCADE
     )

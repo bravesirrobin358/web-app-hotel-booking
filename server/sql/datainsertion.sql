@@ -19,7 +19,7 @@ VALUES
 ('Chaine 4', 'email1@chaine4.com'),
 ('Chaine 4', 'email2@chaine4.com'),
 ('Chaine 5', 'email1@chaine5.com')
-ON CONFLICT (nomChaine, courriel) DO NOTHING;
+ON CONFLICT (courriel) DO NOTHING;
 
 /* ChaineHoteliere_NumeroTelephone */
 INSERT INTO ChaineHoteliere_NumeroTelephone (nomChaine, numeroTelephone)
@@ -33,7 +33,7 @@ VALUES
 ('Chaine 4', 7558050678),
 ('Chaine 5', 9711085380),
 ('Chaine 5', 7948547461)
-ON CONFLICT (nomChaine, numeroTelephone) DO NOTHING;
+ON CONFLICT (numeroTelephone) DO NOTHING;
 
 /* Utilisateur - 2 clients, 1 gestionnaire pour chaque hotel (40), 4 receptionnistes */
 INSERT INTO Utilisateur (nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse)
