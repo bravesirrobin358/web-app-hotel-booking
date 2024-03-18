@@ -33,7 +33,7 @@ hotelroute.get("/:hotelName/chambres/:roomNumber", async (req, res) => {
     res.json(room.rows);
 });
 
-// Create new hotel at localhost:3000/hotels by providing necessary fields in request query
+// Create new hotel at localhost:8080/hotels by providing necessary fields in request query
 hotelroute.post("/", async (req, res) => {
 	const { rows } = await pool.query<Hotel>(`
     INSERT INTO Hotel (

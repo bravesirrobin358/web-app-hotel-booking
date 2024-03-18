@@ -231,7 +231,8 @@ declare global {
 })();
 
 app.post("/login", async (req, res) => {
-    const { username, password } = req.body;
+    const username = req.query.username;
+    const password = req.query.password;
     const { rows } = await pool.query(
         "SELECT * from Utilisateur WHERE nomUtilisateur = $1 AND motDePasse = $2",
         [username, password], 
@@ -268,7 +269,7 @@ app.get(["/", "/home"], (req, res) => {
     res.redirect("/hotels");
 })
 
-const port = 3000;
+const port = 8080;
 app.listen(port, () => {
     console.log(`eHotels listening on port ${port}`);
 });
