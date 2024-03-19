@@ -29,7 +29,7 @@ declare global {
         nomHotel: string;
         prix: number;
         capacite: number;
-        peutEtreEntendue: boolean;
+        peutEtreEtendue: boolean;
         vue: string;
     }
 
@@ -173,7 +173,7 @@ declare global {
     nomHotel VARCHAR(255) NOT NULL,
     prix DECIMAL(11,2) NOT NULL,
     capacite INTEGER NOT NULL CHECK(capacite >= 0),
-    peutEtreEntendue BOOL NOT NULL,
+    peutEtreEtendue BOOL NOT NULL,
     vue VARCHAR(255) NOT NULL CHECK(vue IN ('MONTAGNE', 'MER', 'AUCUN')),
     PRIMARY KEY (numero, nomHotel),
     FOREIGN KEY (nomHotel) REFERENCES Hotel (nomHotel)
