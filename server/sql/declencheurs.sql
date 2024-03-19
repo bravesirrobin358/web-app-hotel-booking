@@ -72,18 +72,33 @@ CREATE OR REPLACE TRIGGER diminuer_montant_de_chambres
 	EXECUTE FUNCTION diminuer_montant_de_chambres();
 
 
-CREATE OR REPLACE FUNCTION set_reserved_date() RETURNS trigger AS $$
+CREATE OR REPLACE FUNCTION mettez_date_reserve() RETURNS trigger AS $$
 DECLARE
-    today date;
+    aujourdhui date;
 BEGIN
-    SELECT CURRENT_DATE into today;
-	NEW.dateReserve := today;
+    SELECT CURRENT_DATE into aujourdhui;
+	NEW.dateReserve := aujourdhui;
 	RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE OR REPLACE TRIGGER set_reserved_date
+CREATE OR REPLACE TRIGGER mettez_date_reserve
 	Before INSERT ON Location 
 	FOR EACH ROW
 	when (NOT NEW.estEnregistre)
-	EXECUTE FUNCTION set_reserved_date();
+	EXECUTE FUNCTION mettez_date_reserve();
+
+CREATE OR REPLACE FUNCTION mettez_date_enregistrement() RETURNS trigger AS $$
+DECLARE
+    aujourdhui date;
+BEGIN
+    SELECT CURRENT_DATE into aujourdhui;
+	NEW.dateEnregistrement := aujourdhui;
+	RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE TRIGGER mettez_date_enregistrement
+	Before INSERT ON client
+	FOR EACH ROW
+	EXECUTE FUNCTION mettez_date_enregistrement();
