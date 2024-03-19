@@ -229,6 +229,9 @@ declare global {
     )
     `);
 
+    // CREATE TRIGGERS
+    const triggerCreate = fs.readFileSync(path.join(__dirname, './sql/declencheurs.sql')).toString();
+    await pool.query(triggerCreate);
     // DATA INSERTION
     const dataInsertion = fs.readFileSync(path.join(__dirname, './sql/datainsertion.sql')).toString();
     await pool.query(dataInsertion);
