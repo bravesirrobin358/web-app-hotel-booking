@@ -166,7 +166,7 @@ export function Chambres() {
                                 <RadioGroup
                                     row sx={{ color: 'rgba(0, 0, 0, 0.6)' }}
                                     name="vues-radio-buttons-group" value={vue}
-                                    onChange={(newValue) => handleVueChange(newValue)}
+                                    onChange={(event, newValue) => handleVueChange(newValue)}
                                 >
                                     <FormControlLabel value="AUCUN" control={<Radio />} label="AUCUN" sx={{ marginRight: '1.5rem' }} />
                                     <FormControlLabel value="MER" control={<Radio />} label="MER" sx={{ marginRight: '1.5rem' }} />
