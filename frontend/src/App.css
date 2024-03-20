@@ -42,6 +42,50 @@
   font-size: x-large;
 }
 
+.filters {
+  display: flex;
+  margin-top: 2rem;
+}
+
+.filters > * {
+  margin: auto!important;
+}
+
+.filters-date {
+  display: flex;
+  flex-direction: row;
+  margin: 0.25rem 0 2rem 1rem;
+}
+
+.filters-room {
+  display: flex;
+  flex-direction: row;
+  margin: 0 0 2rem 1rem;
+}
+
+.filters-hotel {
+  display: flex;
+  flex-direction: row;
+  margin: 0 0 1rem 1rem;
+}
+
 .rooms-container {
   margin: 2rem 0 3rem 0;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.room-card {
+  text-align: left;
+  min-width: 275px;
+  max-width: fit-content;
+  margin: 1rem 1rem 1rem 1rem;
+  flex-direction: row;
+}
+
+.room-card-button {
+  flex-direction: row-reverse;
+  margin-bottom: 0.25rem;
 }

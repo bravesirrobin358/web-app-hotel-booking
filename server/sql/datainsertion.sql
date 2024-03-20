@@ -299,7 +299,7 @@ VALUES
 ON CONFLICT (numeroTelephone) DO NOTHING;
 
 /* Chambre - */
-INSERT INTO Chambre (numero, nomHotel, prix, capacite, peutEtreEntendue, vue)
+INSERT INTO Chambre (numero, nomHotel, prix, capacite, peutEtreEtendue, vue)
 VALUES
 (101, 'Hotel 1', 212.35, 4, true, 'MONTAGNE'),
 (102, 'Hotel 1', 160.48, 3, true, 'AUCUN'),
