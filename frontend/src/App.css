@@ -42,8 +42,31 @@
   font-size: x-large;
 }
 
-.filter {
-  text-align: start;
+.filters {
+  display: flex;
+  margin-top: 2rem;
+}
+
+.filters > * {
+  margin: auto!important;
+}
+
+.filters-date {
+  display: flex;
+  flex-direction: row;
+  margin: 0.25rem 0 2rem 1rem;
+}
+
+.filters-room {
+  display: flex;
+  flex-direction: row;
+  margin: 0 0 2rem 1rem;
+}
+
+.filters-hotel {
+  display: flex;
+  flex-direction: row;
+  margin: 0 0 1rem 1rem;
 }
 
 .rooms-container {
