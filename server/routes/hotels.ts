@@ -63,8 +63,6 @@ hotelroute.get("/chambres", async (req, res) => {
         queryString += ` AND hotel.nombreChambres = ` + hotelNombreChambres;
     }
 
-    console.log(queryString);
-
     const rooms = await pool.query(queryString);
 
     res.json(rooms.rows)

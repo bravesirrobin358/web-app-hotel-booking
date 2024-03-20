@@ -85,7 +85,6 @@ export function Chambres() {
                 }
             });
             setRooms(response.data);
-            console.log(response);
         } catch (error) {
             console.error(error);
         }
@@ -94,7 +93,6 @@ export function Chambres() {
     async function getAllChains() {
         try {
             const response = await axios.get('/chaines');
-            console.log(response.data);
             setChains(response.data);
         } catch (error) {
             console.error(error);
