@@ -254,6 +254,6 @@ export function Chambres() {
                     </Card>
                 ))}
             </div>
-        </div >
+        </div>
     )
 }

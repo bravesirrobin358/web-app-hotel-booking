@@ -15,8 +15,6 @@ hotelroute.get("/chambres", async (req, res) => {
     // Dates
     let dateDebut = req.query.dateDebut;
     let dateFin = req.query.dateFin;
-    console.log(dateDebut);
-    console.log(dateFin);
     // Chambres
     let capacite = req.query.capacite;
     let prixMax = req.query.prixMax;
