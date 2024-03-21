@@ -70,6 +70,7 @@ export function Chambres() {
         getAllRooms();
     }, [startDate, endDate, capacity, maxPrice, vue, minHotelRating, chain, hotelRoomNum]);
 
+    // Request to get room info
     async function getAllRooms() {
         try {
             const response = await axios.get('/chambres', {
@@ -90,6 +91,7 @@ export function Chambres() {
         }
     }
 
+    // Get hotel chains
     async function getAllChains() {
         try {
             const response = await axios.get('/chaines');
@@ -241,7 +243,7 @@ export function Chambres() {
                                 Vue: {room.vue}
                             </Typography>
                             <Typography color="text.secondary">
-                                {room.peutetreetendue ? "✓ Peut être étendue" : "☓ Ne peut pas être étendue"}
+                                Peut être étendue: {room.peutetreetendue ? "OUI" : "NON"}
                             </Typography>
                         </CardContent>
                         <CardActions className="room-card-button">

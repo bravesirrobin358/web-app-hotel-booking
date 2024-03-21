@@ -4,6 +4,7 @@ import { pool } from "../database";
 const app = express();
 const hotelroute = express.Router()
 
+// Page used: Chambres.js (home page)
 // Get all rooms & associated hotel info based on filter criteria
 hotelroute.get("/chambres", async (req, res) => {
     let queryString = `
@@ -68,13 +69,7 @@ hotelroute.get("/chambres", async (req, res) => {
     res.json(rooms.rows)
 });
 
-// Get all hotels of all chains
-hotelroute.get("/hotels", async (req, res) => {
-    const hotels = await pool.query<Hotel>('SELECT * FROM Hotel');
-
-    res.json(hotels.rows);
-});
-
+// Page used: Chambres.js (home page)
 // Get all chains
 hotelroute.get("/chaines", async (req, res) => {
     const chains = await pool.query<ChaineHoteliere>("SELECT * FROM ChaineHoteliere");
@@ -82,12 +77,84 @@ hotelroute.get("/chaines", async (req, res) => {
     res.json(chains.rows);
 });
 
+// Page used: Chambre.js (reservation page for each room)
 // Get info about room by hotel name & room number
-hotelroute.get("/hotels/:hotelName/chambres/:roomNumber", async (req, res) => {
-    const room = await pool.query<Chambre>("SELECT * FROM Chambre WHERE nomHotel = $1 AND numero = $2",
-        [req.params.hotelName, req.params.roomNumber])
+hotelroute.get("/chambre", async (req, res) => {
+    let nomHotel = req.query.nomHotel;
+    let numero = req.query.numero;
+
+    const room = await pool.query<Chambre>(
+        `SELECT chambre.*, hotel.*, chaine.*
+        FROM Chambre AS chambre
+        JOIN Hotel AS hotel ON chambre.nomHotel = hotel.nomHotel
+        JOIN ChaineHoteliere AS chaine ON hotel.nomChaine = chaine.nomChaine
+        WHERE chambre.nomHotel = $1 AND chambre.numero = $2`,
+        [nomHotel, numero]
+    );
 
     res.json(room.rows);
+});
+
+// Page used: Chambre.js (reservation page for each room)
+// Get phone numbers of hotel by hotel name
+hotelroute.get("/hotel/telephones", async (req, res) => {
+    let nomHotel = req.query.nomHotel;
+
+    const phones = await pool.query(
+        `SELECT numeroTelephone FROM Hotel_NumeroTelephone WHERE nomHotel = $1`,
+        [nomHotel]
+    );
+
+    res.json(phones.rows);
+});
+
+// Page used: Chambre.js (reservation page for each room)
+// Get phone numbers of chain by chain name
+hotelroute.get("/chain/telephones", async (req, res) => {
+    let nomChaine = req.query.nomChaine;
+
+    const phones = await pool.query(
+        `SELECT numeroTelephone FROM ChaineHoteliere_NumeroTelephone WHERE nomChaine = $1`,
+        [nomChaine]
+    );
+
+    console.log(phones.rows);
+    res.json(phones.rows);
+});
+
+// Page used: Chambre.js (reservation page for each room)
+// Get emails of chain by chain name
+hotelroute.get("/chain/courriels", async (req, res) => {
+    let nomChaine = req.query.nomChaine;
+
+    const phones = await pool.query(
+        `SELECT courriel FROM ChaineHoteliere_Courriel WHERE nomChaine = $1`,
+        [nomChaine]
+    );
+
+    console.log(phones.rows);
+    res.json(phones.rows);
+});
+
+// Page used: Chambre (reservation page for each room)
+// Get existing reservations for this room by hotel name & room number
+hotelroute.get("/chambre/locations", async (req, res) => {
+    let nomHotel = req.query.nomHotel;
+    let numero = req.query.numero;
+
+    const reservations = await pool.query(
+        `SELECT * FROM Location WHERE nomHotel = $1 AND numero = $2`,
+        [nomHotel, numero]
+    );
+
+    res.json(reservations.rows);
+});
+
+// Get all hotels of all chains
+hotelroute.get("/hotels", async (req, res) => {
+    const hotels = await pool.query<Hotel>('SELECT * FROM Hotel');
+
+    res.json(hotels.rows);
 });
 
 // Get info about specific hotel & its rooms
