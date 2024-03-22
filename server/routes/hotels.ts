@@ -4,6 +4,47 @@ import { pool } from "../database";
 const app = express();
 const hotelroute = express.Router()
 
+hotelroute.post("/login", async (req, res) => {
+    console.log('/login post run');
+    const { username, password } = req.body;
+    console.log(username);
+    console.log(password);
+    
+    const user = await pool.query(
+        `SELECT * from Utilisateur WHERE nomUtilisateur = '` + username + 
+        `' AND motDePasse = '` + password + `'`
+    );
+
+    console.log(user.rows);
+    console.log(user.rows.length);
+
+    // User + password combo not found
+    if (user.rows.length === 0) {
+        console.log(`user.rows.length = 0`);
+        return res.status(401).json({ message: "Invalid username or password." });
+    }
+
+    console.log(user.rows);
+
+    // Check which role this user is
+    const { nas } = user.rows[0].nas;
+    const employeQuery = await pool.query("SELECT * FROM Employe WHERE nas = $1", nas);
+    const clientQuery = await pool.query("SELECT * FROM Client WHERE nas = $1", nas);
+
+    let role;
+    if (employeQuery.rows.length > 0) {
+        // User is employee
+        role = "employee";
+    } else if (clientQuery.rows.length > 0) {
+        // User is client
+        role = "client";
+    } else {
+        return res.status(401).json({ message: "User not found in employees or clients." });
+    }
+    console.log(role);
+    res.json({ role: role, nas: nas })
+});
+
 // Page used: Chambres.js (home page)
 // Get all rooms & associated hotel info based on filter criteria
 hotelroute.get("/chambres", async (req, res) => {

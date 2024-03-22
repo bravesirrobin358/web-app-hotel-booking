@@ -38,6 +38,10 @@
   font-weight: 200;
 }
 
+.login {
+  margin: auto!important;
+}
+
 .title {
   font-size: x-large;
 }

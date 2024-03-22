@@ -237,38 +237,8 @@ declare global {
     await pool.query(dataInsertion);
 })();
 
-app.post("/login", async (req, res) => {
-    const username = req.query.username;
-    const password = req.query.password;
-    const { rows } = await pool.query(
-        "SELECT * from Utilisateur WHERE nomUtilisateur = $1 AND motDePasse = $2",
-        [username, password], 
-    );
-
-    // User + password combo not found
-    if (rows.length === 0) {
-        return res.json({ message: "Invalid username or password." });
-    }
-
-    // Check which role this user is
-    const { nas } = rows[0].nas;
-    const employeQuery = await pool.query("SELECT * FROM Employe WHERE nas = $1", nas);
-    const clientQuery = await pool.query("SELECT * FROM Client WHERE nas = $1", nas);
-
-    if (employeQuery.rows.length > 0) {
-        // User is employee
-        res.json({ role: "employee" })
-    } else if (clientQuery.rows.length > 0) {
-        // User is client
-        res.json({ role: "client" })
-    } else {
-        return res.json({ message: "User not found in employees or clients." });
-    }
-
-    res.json({ message: "Login successful" })
-});
-
 app.use(cors());
+app.use(express.json());
 
 // Routes
 app.use("/", hotelroute);
