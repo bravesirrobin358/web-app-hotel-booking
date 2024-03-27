@@ -149,7 +149,6 @@ hotelroute.get("/chain/telephones", async (req, res) => {
         [nomChaine]
     );
 
-    console.log(phones.rows);
     res.json(phones.rows);
 });
 
@@ -163,7 +162,6 @@ hotelroute.get("/chain/courriels", async (req, res) => {
         [nomChaine]
     );
 
-    console.log(phones.rows);
     res.json(phones.rows);
 });
 
@@ -184,38 +182,43 @@ hotelroute.get("/chambre/locations", async (req, res) => {
 // Page used: Chambre.js (reservation page for each room)
 // Make new reservation
 hotelroute.post("/chambre/reserver", async (req, res) => {
-    const { userNas, roomNumber, hotelName, startDate, endDate, reservationDate } = req.body;
+    try {
+        const { userNas, roomNumber, hotelName, startDate, endDate, reservationDate } = req.body;
 
-    console.log(userNas, roomNumber, hotelName, startDate, endDate, reservationDate);
+        const { rows } = await pool.query<HotelLocation>(`
+        INSERT INTO Location
+        (
+            dateDebut,
+            dateFin,
+            dateReserve,
+            nasClient,
+            numero,
+            nomHotel,
+            nasEmploye,
+            estEnregistre
+        ) 
+        VALUES
+        (
+            $1, $2, $3, $4, $5, $6, $7, $8
+        )
+        RETURNING *`,
+            [
+                startDate,
+                endDate,
+                reservationDate,
+                userNas,
+                roomNumber,
+                hotelName,
+                null,
+                false
+            ]
+        );
 
-    const { rows } = await pool.query<HotelLocation>(`
-    INSERT INTO Location
-    (
-        dateDebut,
-        dateFin,
-        dateReserve,
-        nasClient,
-        numero,
-        nomHotel,
-        nasEmploye,
-        estEnregistre
-	) 
-	VALUES
-    (
-		$1, $2, $3, $4, $5, $6, $7, $8
-	)
-	RETURNING *`,
-        [
-            startDate,
-            endDate,
-            reservationDate,
-            userNas,
-            roomNumber,
-            hotelName,
-            null,
-            false
-        ]
-    );
+        res.json({ rows });
+    } catch (error) {
+        console.error("Error while reserving room: " + error);
+        res.status(500).json({ error: "An error occurred while reserving room."});
+    }
 })
 
 // Get all hotels of all chains

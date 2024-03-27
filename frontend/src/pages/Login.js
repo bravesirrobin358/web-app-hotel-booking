@@ -23,11 +23,11 @@ export function Login({ onLogin, loginError, setLoginError }) {
 
     const handleClose = (event, reason) => {
         if (reason === 'clickaway') {
-          return;
+            return;
         }
-    
+
         setLoginError(null);
-      };
+    };
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column' }}>

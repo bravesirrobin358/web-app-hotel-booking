@@ -8,6 +8,8 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import Button from '@mui/material/Button';
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
 import dayjs from 'dayjs';
 
 export function Chambre({ userNas }) {
@@ -21,6 +23,9 @@ export function Chambre({ userNas }) {
     const [endDate, setEndDate] = useState(null);
     const [existingReservations, setExistingReservations] = useState([]);
     const [isRangeValid, setIsRangeValid] = useState(true);
+    const [snackbarOpen, setSnackbarOpen] = useState(false);
+    const [snackbarSeverity, setSnackbarSeverity] = useState('success');
+    const [snackbarMessage, setSnackbarMessage] = useState('');
 
     const handleStartDateChange = (newValue) => {
         setStartDate(newValue);
@@ -34,6 +39,13 @@ export function Chambre({ userNas }) {
         getHotelPhones();
         getReservations();
     }, []);
+
+    useEffect(() => {
+        if (room.nomchaine) {
+            getChainPhones();
+            getChainEmails();
+        }
+    }, [room]);
 
     useEffect(() => {
         if (startDate && endDate) {
@@ -58,8 +70,6 @@ export function Chambre({ userNas }) {
                 }
             });
             setRoom(response.data[0]);
-            getChainPhones(response.data[0].nomchaine);
-            getChainEmails(response.data[0].nomchaine);
         } catch (error) {
             console.error(error);
         }
@@ -79,14 +89,12 @@ export function Chambre({ userNas }) {
     }
 
     async function getChainPhones() {
-        console.log('getChainPhones working');
         try {
             const response = await axios.get('/chain/telephones', {
                 params: {
                     nomChaine: room.nomchaine,
                 }
             });
-            console.log('getChainPhones: ', response.data);
             setChainPhones(response.data);
         } catch (error) {
             console.error(error);
@@ -94,14 +102,12 @@ export function Chambre({ userNas }) {
     }
 
     async function getChainEmails() {
-        console.log('getChainEmails working');
         try {
             const response = await axios.get('/chain/courriels', {
                 params: {
                     nomChaine: room.nomchaine,
                 }
             });
-            console.log('getChainEmails: ', response.data);
             setChainEmails(response.data);
         } catch (error) {
             console.error(error);
@@ -135,31 +141,51 @@ export function Chambre({ userNas }) {
         });
     }
 
-    const handleReservation = () => {
-        reserveRoom(userNas);
+    const handleReservation = async () => {
+        try {
+            await reserveRoom(userNas);
+            setSnackbarSeverity('success');
+            setSnackbarMessage('Reservation successful!');
+            setSnackbarOpen(true);
+            getReservations();
+            setStartDate(null);
+            setEndDate(null);
+        } catch (error) {
+            setSnackbarSeverity('error');
+            setSnackbarMessage('Reservation failed. Please try again.');
+            setSnackbarOpen(true);
+        }
     };
 
     async function reserveRoom(userNas) {
         try {
             const response = await axios({
-              method: 'post',
-              url: '/chambre/reserver',
-              data: {
-                userNas: userNas,
-                roomNumber: room.numero,
-                hotelName: room.nomhotel,
-                startDate: startDate.format("YYYY-MM-DD"),
-                endDate: endDate.format("YYYY-MM-DD"),
-                reservationDate: dayjs().format("YYYY-MM-DD")
-              }
+                method: 'post',
+                url: '/chambre/reserver',
+                data: {
+                    userNas: userNas,
+                    roomNumber: room.numero,
+                    hotelName: room.nomhotel,
+                    startDate: startDate.format("YYYY-MM-DD"),
+                    endDate: endDate.format("YYYY-MM-DD"),
+                    reservationDate: dayjs().format("YYYY-MM-DD")
+                }
             });
-      
+
             console.log(response);
-      
-          } catch (error) {
+            // getReservations();
+        } catch (error) {
             console.error(error.response.data.message);
-          }
+        }
     }
+
+    const handleCloseSnackbar = (event, reason) => {
+        if (reason === 'clickaway') {
+            return;
+        }
+
+        setSnackbarOpen(false);
+    };
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -205,7 +231,7 @@ export function Chambre({ userNas }) {
                                 />
                             </Typography>
                             <Typography sx={{ marginBottom: '0.5rem' }}>
-                                Adresse: 
+                                Adresse:
                                 <div>
                                     {room.adresse}
                                 </div>
@@ -230,10 +256,10 @@ export function Chambre({ userNas }) {
                                 Nombres d'hôtels: {room.nombrehotels}
                             </Typography>
                             <Typography sx={{ marginBottom: '0.5rem' }}>
-                                Adresse bureaux centraux: 
+                                Adresse bureaux centraux:
                                 <div>{room.adressebureauxcentraux}</div>
                             </Typography>
-                            <Typography sx={{ display: 'flex', flexDirection: 'row', marginBottom: '0.5rem'}}>
+                            <Typography sx={{ display: 'flex', flexDirection: 'row', marginBottom: '0.5rem' }}>
                                 Courriel(s):
                                 <div style={{ marginLeft: '0.5rem' }}>
                                     {chainEmails.map((chainEmail, index) => (
@@ -283,9 +309,9 @@ export function Chambre({ userNas }) {
                                     />
                                 </div>
                             </LocalizationProvider>
-                            <Button 
-                                variant="outlined" 
-                                onClick={handleReservation} 
+                            <Button
+                                variant="outlined"
+                                onClick={handleReservation}
                                 disabled={!startDate || !endDate || !isRangeValid}
                                 sx={{ width: 'fit-content', marginRight: 'auto', fontSize: '1rem' }}
                             >
@@ -294,6 +320,15 @@ export function Chambre({ userNas }) {
                         </div>
                     </div>
                 </Paper>
+                <Snackbar anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} open={snackbarOpen} autoHideDuration={5000} onClose={handleCloseSnackbar}>
+                    <Alert
+                        onClose={handleCloseSnackbar}
+                        severity={snackbarSeverity}
+                        sx={{ width: '100%' }}
+                    >
+                        {snackbarMessage}
+                    </Alert>
+                </Snackbar>
             </div>
         </div>
     )
