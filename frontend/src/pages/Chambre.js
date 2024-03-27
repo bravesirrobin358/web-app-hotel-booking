@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import Rating from '@mui/material/Rating';
@@ -145,14 +145,14 @@ export function Chambre({ userNas }) {
         try {
             await reserveRoom(userNas);
             setSnackbarSeverity('success');
-            setSnackbarMessage('Reservation successful!');
+            setSnackbarMessage('Réservation acceptée!');
             setSnackbarOpen(true);
             getReservations();
             setStartDate(null);
             setEndDate(null);
         } catch (error) {
             setSnackbarSeverity('error');
-            setSnackbarMessage('Reservation failed. Please try again.');
+            setSnackbarMessage('La réservation a échoué. Veuillez réessayer.');
             setSnackbarOpen(true);
         }
     };
@@ -172,8 +172,6 @@ export function Chambre({ userNas }) {
                 }
             });
 
-            console.log(response);
-            // getReservations();
         } catch (error) {
             console.error(error.response.data.message);
         }
@@ -309,14 +307,26 @@ export function Chambre({ userNas }) {
                                     />
                                 </div>
                             </LocalizationProvider>
-                            <Button
-                                variant="outlined"
-                                onClick={handleReservation}
-                                disabled={!startDate || !endDate || !isRangeValid}
-                                sx={{ width: 'fit-content', marginRight: 'auto', fontSize: '1rem' }}
-                            >
-                                RÉSERVER
-                            </Button>
+                            <div style={{ display: 'flex', flexDirection: 'row' }}>
+                                <Button
+                                    variant="contained"
+                                    component={Link} 
+                                    to={`/chambres`}
+                                    sx={{ width: 'fit-content', marginRight: '1rem', fontSize: '1rem', 
+                                        backgroundColor: '#adadad', color: 'white', '&:hover': { backgroundColor: 'grey' } 
+                                    }}
+                                >
+                                    ANNULER
+                                </Button>
+                                <Button
+                                    variant="contained"
+                                    onClick={handleReservation}
+                                    disabled={!startDate || !endDate || !isRangeValid}
+                                    sx={{ width: 'fit-content', marginRight: '1rem', fontSize: '1rem' }}
+                                >
+                                    RÉSERVER
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 </Paper>

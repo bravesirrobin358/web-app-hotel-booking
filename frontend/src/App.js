@@ -5,6 +5,8 @@ import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import Button from '@mui/material/Button';
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
 
 import { Login } from './pages/Login';
 import { Chambres } from './pages/Chambres';
@@ -17,6 +19,7 @@ function App({ children }) {
   const [userType, setUserType] = useState(null);
   const [userNas, setUserNas] = useState(null);
   const [loginError, setLoginError] = useState(null);
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (username, password) => {
@@ -57,6 +60,15 @@ function App({ children }) {
     setIsLoggedIn(false);
     setUserType(null);
     setUserNas(null);
+    setSnackbarOpen(true);
+  };
+
+  const handleCloseSnackbar = (event, reason) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+
+    setSnackbarOpen(false);
   };
 
   return (
@@ -100,6 +112,15 @@ function App({ children }) {
           <Login onLogin={handleLogin} loginError={loginError} setLoginError={setLoginError} />
         )}
       </div>
+      <Snackbar anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} open={snackbarOpen} autoHideDuration={5000} onClose={handleCloseSnackbar}>
+        <Alert
+          onClose={handleCloseSnackbar}
+          severity='info'
+          sx={{ width: '100%' }}
+        >
+          Vous êtes déconnecté.
+        </Alert>
+      </Snackbar>
     </main>
   );
 }
