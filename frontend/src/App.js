@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
+import Breadcrumbs from '@mui/material/Breadcrumbs';
 import Button from '@mui/material/Button';
 import Snackbar from '@mui/material/Snackbar';
 import Alert from '@mui/material/Alert';
@@ -11,8 +12,9 @@ import Alert from '@mui/material/Alert';
 import { Login } from './pages/Login';
 import { Chambres } from './pages/Chambres';
 import { Chambre } from './pages/Chambre';
-import { Hotels } from './pages/Hotels';
-import { Chaines } from './pages/Chaines';
+import { EmployeeHotel } from './pages/EmployeeHotel';
+import { EmployeeChaine } from './pages/EmployeeChaine';
+import { EmployeeCheckIn } from './pages/EmployeeCheckIn';
 
 function App({ children }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -52,7 +54,7 @@ function App({ children }) {
     } else if (userType === 'client') {
       navigate('/chambres');
     } else if (userType === 'employee') {
-      navigate('/hotels');
+      navigate('/employee/checkin');
     }
   }, [isLoggedIn, userType]);
 
@@ -78,15 +80,16 @@ function App({ children }) {
           {isLoggedIn ? (
             <Button variant="outlined" disabled sx={{ visibility: 'hidden', marginRight: 'auto' }}>Log Out</Button>
           ) : ('')}
-          <div className="header-logo-text">
-            {isLoggedIn && userType === 'client' && (
-              <Link to="/chambres" className="header-link">eHotels</Link>
-            )}
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div className="header-logo-text" style={{ alignSelf: 'center' }}>
+              eHotels
+            </div>
             {isLoggedIn && userType === 'employee' && (
-              <span>eHotels</span>
-            )}
-            {!isLoggedIn && (
-              <span>eHotels</span>
+              <Breadcrumbs style={{ margin: '-0.5rem 0 1rem 0' }}>
+                <Link to="/employee/checkin" className="breadcrumbs-link">Check In</Link>
+                <Link to="/employee/hotel" className="breadcrumbs-link">Hotel</Link>
+                <Link to="/employee/chaine" className="breadcrumbs-link">Chaine</Link>
+              </Breadcrumbs>
             )}
           </div>
           {isLoggedIn ? (
@@ -104,8 +107,9 @@ function App({ children }) {
         )}
         {isLoggedIn && userType === 'employee' && (
           <Routes>
-            <Route path="/hotels" element={<Hotels />} />
-            <Route path="/chaines" element={<Chaines />} />
+            <Route path="/employee/checkin" element={<EmployeeCheckIn />} />
+            <Route path="/employee/hotel" element={<EmployeeHotel />} />
+            <Route path="/employee/chaine" element={<EmployeeChaine />} />
           </Routes>
         )}
         {!isLoggedIn && (

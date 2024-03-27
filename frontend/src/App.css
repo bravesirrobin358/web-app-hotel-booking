@@ -30,6 +30,12 @@
   text-decoration: none;
 }
 
+.breadcrumbs-link {
+  color: black;
+  text-decoration-color: black;
+  text-decoration: none;
+}
+
 .children-container {
   flex: 1 1 auto;
   margin: 2rem 5rem 3rem 5rem; /* top right bottom left */

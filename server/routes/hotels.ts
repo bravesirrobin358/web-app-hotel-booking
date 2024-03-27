@@ -35,6 +35,7 @@ hotelroute.post("/login", async (req, res) => {
     res.json({ role: role, nas: nas })
 });
 
+
 // Page used: Chambres.js (home page)
 // Get all rooms & associated hotel info based on filter criteria
 hotelroute.get("/chambres", async (req, res) => {
@@ -100,7 +101,8 @@ hotelroute.get("/chambres", async (req, res) => {
     res.json(rooms.rows)
 });
 
-// Page used: Chambres.js (home page)
+
+// Page used: Chambres.js (client home page)
 // Get all chains
 hotelroute.get("/chaines", async (req, res) => {
     const chains = await pool.query<ChaineHoteliere>("SELECT * FROM ChaineHoteliere");
@@ -126,6 +128,37 @@ hotelroute.get("/chambre", async (req, res) => {
     res.json(room.rows);
 });
 
+
+// Page used: Chambre.js (reservation page for each room)
+// Get commodities of room by room number & hotel name
+hotelroute.get("/chambre/commodites", async (req, res) => {
+    let nomHotel = req.query.nomHotel;
+    let numero = req.query.numero;
+
+    const commodities = await pool.query(
+        `SELECT commodite FROM ChambreCommodite WHERE nomHotel = $1 AND numero = $2`,
+        [nomHotel, numero]
+    );
+
+    res.json(commodities.rows);
+});
+
+
+// Page used: Chambre.js (reservation page for each room)
+// Get room problems by room number & hotel name
+hotelroute.get("/chambre/problemes", async (req, res) => {
+    let nomHotel = req.query.nomHotel;
+    let numero = req.query.numero;
+
+    const problems = await pool.query(
+        `SELECT probleme FROM ChambreProbleme WHERE nomHotel = $1 AND numero = $2`,
+        [nomHotel, numero]
+    );
+
+    res.json(problems.rows);
+});
+
+
 // Page used: Chambre.js (reservation page for each room)
 // Get phone numbers of hotel by hotel name
 hotelroute.get("/hotel/telephones", async (req, res) => {
@@ -138,6 +171,7 @@ hotelroute.get("/hotel/telephones", async (req, res) => {
 
     res.json(phones.rows);
 });
+
 
 // Page used: Chambre.js (reservation page for each room)
 // Get phone numbers of chain by chain name
@@ -152,6 +186,7 @@ hotelroute.get("/chain/telephones", async (req, res) => {
     res.json(phones.rows);
 });
 
+
 // Page used: Chambre.js (reservation page for each room)
 // Get emails of chain by chain name
 hotelroute.get("/chain/courriels", async (req, res) => {
@@ -164,6 +199,7 @@ hotelroute.get("/chain/courriels", async (req, res) => {
 
     res.json(phones.rows);
 });
+
 
 // Page used: Chambre.js (reservation page for each room)
 // Get existing reservations for this room by hotel name & room number
@@ -178,6 +214,7 @@ hotelroute.get("/chambre/locations", async (req, res) => {
 
     res.json(reservations.rows);
 });
+
 
 // Page used: Chambre.js (reservation page for each room)
 // Make new reservation
@@ -220,6 +257,16 @@ hotelroute.post("/chambre/reserver", async (req, res) => {
         res.status(500).json({ error: "An error occurred while reserving room."});
     }
 })
+
+
+// // Page used: EmployeeCheckIn.js
+// // Get existing reservations at the hotel that the employee works at
+// hotelroute.get("/reservations", async (req, res) => {
+//     let employeeNas = req.query.employeeNas;
+
+//     const reservations = await pool.query(``);
+// });
+
 
 // Get all hotels of all chains
 hotelroute.get("/hotels", async (req, res) => {

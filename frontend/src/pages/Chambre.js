@@ -19,6 +19,8 @@ export function Chambre({ userNas }) {
     const [hotelPhones, setHotelPhones] = useState([]);
     const [chainEmails, setChainEmails] = useState([]);
     const [chainPhones, setChainPhones] = useState([]);
+    const [roomCommodities, setRoomCommodities] = useState([]);
+    const [roomProblems, setRoomProblems] = useState([]);
     const [startDate, setStartDate] = useState(null);
     const [endDate, setEndDate] = useState(null);
     const [existingReservations, setExistingReservations] = useState([]);
@@ -36,6 +38,8 @@ export function Chambre({ userNas }) {
 
     useEffect(() => {
         getRoom();
+        getRoomCommodities();
+        getRoomProblems();
         getHotelPhones();
         getReservations();
     }, []);
@@ -70,6 +74,34 @@ export function Chambre({ userNas }) {
                 }
             });
             setRoom(response.data[0]);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    async function getRoomCommodities() {
+        try {
+            const response = await axios.get('/chambre/commodites', {
+                params: {
+                    nomHotel: nomhotel,
+                    numero: numero
+                }
+            });
+            setRoomCommodities(response.data);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    async function getRoomProblems() {
+        try {
+            const response = await axios.get('/chambre/problemes', {
+                params: {
+                    nomHotel: nomhotel,
+                    numero: numero
+                }
+            });
+            setRoomProblems(response.data);
         } catch (error) {
             console.error(error);
         }
@@ -209,8 +241,30 @@ export function Chambre({ userNas }) {
                             <Typography sx={{ marginBottom: '0.5rem' }}>
                                 Vue: {room.vue}
                             </Typography>
-                            <Typography>
+                            <Typography sx={{ marginBottom: '0.5rem' }}>
                                 Peut être étendue: {room.peutetreetendue ? "OUI" : "NON"}
+                            </Typography>
+                            <Typography sx={{ display: 'flex', flexDirection: 'row', marginBottom: '0.5rem' }}>
+                                Commodités:
+                                <div style={{ marginLeft: '0.5rem' }}>
+                                    {roomCommodities.map((roomCommodity, index) => (
+                                        <div key={index}> {roomCommodity.commodite}</div>
+                                    ))}
+                                </div>
+                            </Typography>
+                            <Typography sx={{ display: 'flex', flexDirection: 'row' }}>
+                                {roomProblems.length > 0 ? (
+                                    <>
+                                        Problèmes:
+                                        <div style={{ marginLeft: '0.5rem' }}>
+                                            {roomProblems.map((roomProblem, index) => (
+                                                <div key={index}> {roomProblem.probleme}</div>
+                                            ))}
+                                        </div>
+                                    </>
+                                ) : (
+                                    "Problems: N/A"
+                                )}
                             </Typography>
                         </div>
                         <div className="room-info-hotel">
@@ -310,10 +364,11 @@ export function Chambre({ userNas }) {
                             <div style={{ display: 'flex', flexDirection: 'row' }}>
                                 <Button
                                     variant="contained"
-                                    component={Link} 
+                                    component={Link}
                                     to={`/chambres`}
-                                    sx={{ width: 'fit-content', marginRight: '1rem', fontSize: '1rem', 
-                                        backgroundColor: '#adadad', color: 'white', '&:hover': { backgroundColor: 'grey' } 
+                                    sx={{
+                                        width: 'fit-content', marginRight: '1rem', fontSize: '1rem',
+                                        backgroundColor: '#adadad', color: 'white', '&:hover': { backgroundColor: 'grey' }
                                     }}
                                 >
                                     ANNULER
