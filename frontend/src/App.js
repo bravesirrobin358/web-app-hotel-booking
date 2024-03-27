@@ -1,7 +1,7 @@
 import './App.css';
 import React, { useState } from 'react';
 import axios from 'axios';
-import { Link, Route, Routes } from 'react-router-dom';
+import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
 import Button from '@mui/material/Button';
@@ -17,6 +17,7 @@ function App({ children }) {
   const [userType, setUserType] = useState(null);
   const [userNas, setUserNas] = useState(null);
   const [loginError, setLoginError] = useState(null);
+  const navigate = useNavigate();
 
   const handleLogin = async (username, password) => {
     try {
@@ -36,16 +37,23 @@ function App({ children }) {
       setUserNas(response.data.nas);
       setLoginError(null);
 
-      console.log("User type now:");
-      console.log(userType);
-      console.log("User nas now:");
-      console.log(userNas);
+      if (response.data.role === 'client') {
+        navigate('/chambres');
+      } else if (response.data.role === 'employee') {
+        navigate('/hotels');
+      }
 
     } catch (error) {
       console.error(error.response.data.message);
       setLoginError(error.response.data.message);
     }
   }
+
+  const handleLogoutClick = () => {
+    setIsLoggedIn(false);
+    setUserType(null);
+    setUserNas(null);
+};
 
   return (
     <main className="App">
@@ -55,23 +63,36 @@ function App({ children }) {
             <Button variant="outlined" disabled sx={{ visibility: 'hidden', marginRight: 'auto' }}>Log Out</Button>
           ) : ('')}
           <div className="header-logo-text">
-            <Link to="/chambres" className="header-link">eHotels</Link>
+            {isLoggedIn && userType === 'client' && (
+              <Link to="/chambres" className="header-link">eHotels</Link>
+              )}
+            {isLoggedIn && userType === 'employee' && (
+              <span>eHotels</span>
+            )}
+            {!isLoggedIn && (
+              <span>eHotels</span>
+            )}
           </div>
           {isLoggedIn ? (
-            <Button variant="outlined" sx={{ marginLeft: 'auto' }}>Log Out</Button>
+            <Button onClick={handleLogoutClick} variant="outlined" sx={{ marginLeft: 'auto' }}>Log Out</Button>
           ) : ('')}
         </Toolbar>
       </AppBar>
       <div className="children-container">
         {children}
-        {isLoggedIn ? (
+        {isLoggedIn && userType === 'client' && (
           <Routes>
             <Route path="/chambres" element={<Chambres />} />
             <Route path="/hotels/:nomhotel/chambres/:numero" element={<Chambre />} />
+          </Routes>
+        )}
+        {isLoggedIn && userType === 'employee' && (
+          <Routes>
             <Route path="/hotels" element={<Hotels />} />
             <Route path="/chaines" element={<Chaines />} />
           </Routes>
-        ) : (
+        )}
+        {!isLoggedIn && (
           <Login onLogin={handleLogin} loginError={loginError} setLoginError={setLoginError}/>
         )}
       </div>
