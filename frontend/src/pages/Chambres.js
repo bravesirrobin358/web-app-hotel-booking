@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -247,7 +248,7 @@ export function Chambres() {
                             </Typography>
                         </CardContent>
                         <CardActions className="room-card-button">
-                            <Button href={`/hotels/${room.nomhotel}/chambres/${room.numero}`} className="room-card-link">
+                            <Button component={Link} to={`/hotels/${room.nomhotel}/chambres/${room.numero}`} className="room-card-link">
                                 RÉSERVER
                             </Button>
                         </CardActions>

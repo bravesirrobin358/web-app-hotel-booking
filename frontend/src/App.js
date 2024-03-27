@@ -1,5 +1,5 @@
 import './App.css';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Link, Route, Routes, useNavigate } from 'react-router-dom';
 import AppBar from '@mui/material/AppBar';
@@ -37,35 +37,39 @@ function App({ children }) {
       setUserNas(response.data.nas);
       setLoginError(null);
 
-      if (response.data.role === 'client') {
-        navigate('/chambres');
-      } else if (response.data.role === 'employee') {
-        navigate('/hotels');
-      }
-
     } catch (error) {
       console.error(error.response.data.message);
       setLoginError(error.response.data.message);
     }
   }
 
+  useEffect(() => {
+    if (!isLoggedIn) {
+      navigate('/login');
+    } else if (userType === 'client') {
+      navigate('/chambres');
+    } else if (userType === 'employee') {
+      navigate('/hotels');
+    }
+  }, [isLoggedIn, userType]);
+
   const handleLogoutClick = () => {
     setIsLoggedIn(false);
     setUserType(null);
     setUserNas(null);
-};
+  };
 
   return (
     <main className="App">
       <AppBar position="sticky">
         <Toolbar className="header" sx={{ display: 'flex', flexDirection: 'row' }}>
-        {isLoggedIn ? (
+          {isLoggedIn ? (
             <Button variant="outlined" disabled sx={{ visibility: 'hidden', marginRight: 'auto' }}>Log Out</Button>
           ) : ('')}
           <div className="header-logo-text">
             {isLoggedIn && userType === 'client' && (
               <Link to="/chambres" className="header-link">eHotels</Link>
-              )}
+            )}
             {isLoggedIn && userType === 'employee' && (
               <span>eHotels</span>
             )}
@@ -83,7 +87,7 @@ function App({ children }) {
         {isLoggedIn && userType === 'client' && (
           <Routes>
             <Route path="/chambres" element={<Chambres />} />
-            <Route path="/hotels/:nomhotel/chambres/:numero" element={<Chambre />} />
+            <Route path="/hotels/:nomhotel/chambres/:numero" element={<Chambre userNas={userNas} />} />
           </Routes>
         )}
         {isLoggedIn && userType === 'employee' && (
@@ -93,7 +97,7 @@ function App({ children }) {
           </Routes>
         )}
         {!isLoggedIn && (
-          <Login onLogin={handleLogin} loginError={loginError} setLoginError={setLoginError}/>
+          <Login onLogin={handleLogin} loginError={loginError} setLoginError={setLoginError} />
         )}
       </div>
     </main>

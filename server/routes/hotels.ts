@@ -5,38 +5,22 @@ const app = express();
 const hotelroute = express.Router()
 
 hotelroute.post("/login", async (req, res) => {
-    console.log('/login post run');
     const { username, password } = req.body;
-    console.log(username);
-    console.log(password);
-    
+
     const user = await pool.query(
-        `SELECT * from Utilisateur WHERE nomUtilisateur = '` + username + 
+        `SELECT * from Utilisateur WHERE nomUtilisateur = '` + username +
         `' AND motDePasse = '` + password + `'`
     );
 
-    console.log("Found in db: ");
-    console.log(user.rows);
-    console.log(user.rows.length);
-
     // User + password combo not found
     if (user.rows.length === 0) {
-        console.log(`user.rows.length = 0`);
         return res.status(401).json({ message: "Invalid username or password." });
     }
 
-    console.log("User.rows: ");
-    console.log(user.rows);
-
     // Check which role this user is
     const nas = user.rows[0].nas;
-    console.log("NAS: ", nas);
     const employeQuery = await pool.query("SELECT * FROM Employe WHERE nas = $1", [nas]);
-    console.log("employeQuery: ");
-    console.log(employeQuery.rows[0])
     const clientQuery = await pool.query("SELECT * FROM Client WHERE nas = $1", [nas]);
-    console.log("clientQuery: ");
-    console.log(clientQuery.rows[0])
 
     let role: string;
     if (employeQuery.rows.length > 0) {
@@ -48,8 +32,6 @@ hotelroute.post("/login", async (req, res) => {
     } else {
         return res.status(401).json({ message: "User not found in employees or clients." });
     }
-    console.log("role:")
-    console.log(role);
     res.json({ role: role, nas: nas })
 });
 
@@ -75,14 +57,14 @@ hotelroute.get("/chambres", async (req, res) => {
     let hotelNombreChambres = req.query.hotelNombreChambres;
 
     if (dateDebut != null || dateFin != null) {
-        queryString += 
-        ` AND NOT EXISTS (
+        queryString +=
+            ` AND NOT EXISTS (
             SELECT 1
             FROM Location AS location
             WHERE chambre.numero = location.numero
             AND chambre.nomHotel = location.nomHotel
             AND NOT (`;
-        
+
         if (dateFin != null) {
             queryString += `location.dateDebut > '` + dateFin.toString() + `'`;
 
@@ -185,7 +167,7 @@ hotelroute.get("/chain/courriels", async (req, res) => {
     res.json(phones.rows);
 });
 
-// Page used: Chambre (reservation page for each room)
+// Page used: Chambre.js (reservation page for each room)
 // Get existing reservations for this room by hotel name & room number
 hotelroute.get("/chambre/locations", async (req, res) => {
     let nomHotel = req.query.nomHotel;
@@ -198,6 +180,43 @@ hotelroute.get("/chambre/locations", async (req, res) => {
 
     res.json(reservations.rows);
 });
+
+// Page used: Chambre.js (reservation page for each room)
+// Make new reservation
+hotelroute.post("/chambre/reserver", async (req, res) => {
+    const { userNas, roomNumber, hotelName, startDate, endDate, reservationDate } = req.body;
+
+    console.log(userNas, roomNumber, hotelName, startDate, endDate, reservationDate);
+
+    const { rows } = await pool.query<HotelLocation>(`
+    INSERT INTO Location
+    (
+        dateDebut,
+        dateFin,
+        dateReserve,
+        nasClient,
+        numero,
+        nomHotel,
+        nasEmploye,
+        estEnregistre
+	) 
+	VALUES
+    (
+		$1, $2, $3, $4, $5, $6, $7, $8
+	)
+	RETURNING *`,
+        [
+            startDate,
+            endDate,
+            reservationDate,
+            userNas,
+            roomNumber,
+            hotelName,
+            null,
+            false
+        ]
+    );
+})
 
 // Get all hotels of all chains
 hotelroute.get("/hotels", async (req, res) => {

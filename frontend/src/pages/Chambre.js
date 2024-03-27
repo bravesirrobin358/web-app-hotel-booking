@@ -10,7 +10,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import Button from '@mui/material/Button';
 import dayjs from 'dayjs';
 
-export function Chambre() {
+export function Chambre({ userNas }) {
     const { nomhotel, numero } = useParams();
 
     const [room, setRoom] = useState({ classification: 0 });
@@ -79,12 +79,14 @@ export function Chambre() {
     }
 
     async function getChainPhones() {
+        console.log('getChainPhones working');
         try {
             const response = await axios.get('/chain/telephones', {
                 params: {
                     nomChaine: room.nomchaine,
                 }
             });
+            console.log('getChainPhones: ', response.data);
             setChainPhones(response.data);
         } catch (error) {
             console.error(error);
@@ -92,12 +94,14 @@ export function Chambre() {
     }
 
     async function getChainEmails() {
+        console.log('getChainEmails working');
         try {
             const response = await axios.get('/chain/courriels', {
                 params: {
                     nomChaine: room.nomchaine,
                 }
             });
+            console.log('getChainEmails: ', response.data);
             setChainEmails(response.data);
         } catch (error) {
             console.error(error);
@@ -129,6 +133,32 @@ export function Chambre() {
             const endDate = dayjs(reservation.datefin);
             return date.isBetween(startDate, endDate, null, '[]'); // '[]' includes both start and end dates
         });
+    }
+
+    const handleReservation = () => {
+        reserveRoom(userNas);
+    };
+
+    async function reserveRoom(userNas) {
+        try {
+            const response = await axios({
+              method: 'post',
+              url: '/chambre/reserver',
+              data: {
+                userNas: userNas,
+                roomNumber: room.numero,
+                hotelName: room.nomhotel,
+                startDate: startDate.format("YYYY-MM-DD"),
+                endDate: endDate.format("YYYY-MM-DD"),
+                reservationDate: dayjs().format("YYYY-MM-DD")
+              }
+            });
+      
+            console.log(response);
+      
+          } catch (error) {
+            console.error(error.response.data.message);
+          }
     }
 
     return (
@@ -253,7 +283,12 @@ export function Chambre() {
                                     />
                                 </div>
                             </LocalizationProvider>
-                            <Button variant="outlined" sx={{ width: 'fit-content', marginRight: 'auto', fontSize: '1rem' }}>
+                            <Button 
+                                variant="outlined" 
+                                onClick={handleReservation} 
+                                disabled={!startDate || !endDate || !isRangeValid}
+                                sx={{ width: 'fit-content', marginRight: 'auto', fontSize: '1rem' }}
+                            >
                                 RÉSERVER
                             </Button>
                         </div>
