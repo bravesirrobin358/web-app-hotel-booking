@@ -15,6 +15,7 @@ hotelroute.post("/login", async (req, res) => {
         `' AND motDePasse = '` + password + `'`
     );
 
+    console.log("Found in db: ");
     console.log(user.rows);
     console.log(user.rows.length);
 
@@ -24,14 +25,20 @@ hotelroute.post("/login", async (req, res) => {
         return res.status(401).json({ message: "Invalid username or password." });
     }
 
+    console.log("User.rows: ");
     console.log(user.rows);
 
     // Check which role this user is
-    const { nas } = user.rows[0].nas;
-    const employeQuery = await pool.query("SELECT * FROM Employe WHERE nas = $1", nas);
-    const clientQuery = await pool.query("SELECT * FROM Client WHERE nas = $1", nas);
+    const nas = user.rows[0].nas;
+    console.log("NAS: ", nas);
+    const employeQuery = await pool.query("SELECT * FROM Employe WHERE nas = $1", [nas]);
+    console.log("employeQuery: ");
+    console.log(employeQuery.rows[0])
+    const clientQuery = await pool.query("SELECT * FROM Client WHERE nas = $1", [nas]);
+    console.log("clientQuery: ");
+    console.log(clientQuery.rows[0])
 
-    let role;
+    let role: string;
     if (employeQuery.rows.length > 0) {
         // User is employee
         role = "employee";
@@ -41,6 +48,7 @@ hotelroute.post("/login", async (req, res) => {
     } else {
         return res.status(401).json({ message: "User not found in employees or clients." });
     }
+    console.log("role:")
     console.log(role);
     res.json({ role: role, nas: nas })
 });

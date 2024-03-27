@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import Button from '@mui/material/Button';
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
 
-export function Login({ onLogin }) {
+export function Login({ onLogin, loginError, setLoginError }) {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
 
@@ -17,6 +19,14 @@ export function Login({ onLogin }) {
 
     const handleLoginClick = () => {
         onLogin(username, password);
+    };
+
+    const handleClose = (event, reason) => {
+        if (reason === 'clickaway') {
+          return;
+        }
+    
+        setLoginError(null);
       };
 
     return (
@@ -47,12 +57,21 @@ export function Login({ onLogin }) {
                         InputLabelProps={{
                             shrink: true,
                         }}
-                        sx={{ width: '15rem', marginBottom: '3rem' }}
+                        sx={{ width: '15rem', marginBottom: '2rem' }}
                         value={password}
                         onChange={handlePasswordChange}
                     />
                     <Button variant="outlined" sx={{ width: 'fit-content' }} onClick={handleLoginClick}>LOG IN</Button>
                 </Paper>
+                <Snackbar anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} open={loginError} autoHideDuration={3000} onClose={handleClose}>
+                    <Alert
+                        onClose={handleClose}
+                        severity="error"
+                        sx={{ width: '100%' }}
+                    >
+                        {loginError}
+                    </Alert>
+                </Snackbar>
             </div>
         </div>
     )

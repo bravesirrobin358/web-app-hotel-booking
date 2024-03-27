@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Link, Route, Routes } from 'react-router-dom';
 import AppBar from '@mui/material/AppBar';
 import Toolbar from '@mui/material/Toolbar';
+import Button from '@mui/material/Button';
 
 import { Login } from './pages/Login';
 import { Chambres } from './pages/Chambres';
@@ -15,6 +16,7 @@ function App({ children }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userType, setUserType] = useState(null);
   const [userNas, setUserNas] = useState(null);
+  const [loginError, setLoginError] = useState(null);
 
   const handleLogin = async (username, password) => {
     try {
@@ -27,22 +29,37 @@ function App({ children }) {
         }
       });
 
+      console.log(response);
+
       setIsLoggedIn(true);
       setUserType(response.data.role);
       setUserNas(response.data.nas);
+      setLoginError(null);
+
+      console.log("User type now:");
+      console.log(userType);
+      console.log("User nas now:");
+      console.log(userNas);
 
     } catch (error) {
       console.error(error.response.data.message);
+      setLoginError(error.response.data.message);
     }
   }
 
   return (
     <main className="App">
       <AppBar position="sticky">
-        <Toolbar className="header">
+        <Toolbar className="header" sx={{ display: 'flex', flexDirection: 'row' }}>
+        {isLoggedIn ? (
+            <Button variant="outlined" disabled sx={{ visibility: 'hidden', marginRight: 'auto' }}>Log Out</Button>
+          ) : ('')}
           <div className="header-logo-text">
             <Link to="/chambres" className="header-link">eHotels</Link>
           </div>
+          {isLoggedIn ? (
+            <Button variant="outlined" sx={{ marginLeft: 'auto' }}>Log Out</Button>
+          ) : ('')}
         </Toolbar>
       </AppBar>
       <div className="children-container">
@@ -55,7 +72,7 @@ function App({ children }) {
             <Route path="/chaines" element={<Chaines />} />
           </Routes>
         ) : (
-          <Login onLogin={handleLogin} />
+          <Login onLogin={handleLogin} loginError={loginError} setLoginError={setLoginError}/>
         )}
       </div>
     </main>
