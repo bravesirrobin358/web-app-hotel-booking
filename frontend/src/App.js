@@ -35,8 +35,6 @@ function App({ children }) {
         }
       });
 
-      console.log(response);
-
       setIsLoggedIn(true);
       setUserType(response.data.role);
       setUserNas(response.data.nas);
@@ -86,7 +84,7 @@ function App({ children }) {
             </div>
             {isLoggedIn && userType === 'employee' && (
               <Breadcrumbs style={{ margin: '-0.5rem 0 1rem 0' }}>
-                <Link to="/employee/checkin" className="breadcrumbs-link">Check In</Link>
+                <Link to="/employee/checkin" className="breadcrumbs-link">Enregistrement</Link>
                 <Link to="/employee/hotel" className="breadcrumbs-link">Hotel</Link>
                 <Link to="/employee/chaine" className="breadcrumbs-link">Chaine</Link>
               </Breadcrumbs>
@@ -107,13 +105,15 @@ function App({ children }) {
         )}
         {isLoggedIn && userType === 'employee' && (
           <Routes>
-            <Route path="/employee/checkin" element={<EmployeeCheckIn />} />
-            <Route path="/employee/hotel" element={<EmployeeHotel />} />
-            <Route path="/employee/chaine" element={<EmployeeChaine />} />
+            <Route path="/employee/checkin" element={<EmployeeCheckIn userNas={userNas} />} />
+            <Route path="/employee/hotel" element={<EmployeeHotel userNas={userNas} />} />
+            <Route path="/employee/chaine" element={<EmployeeChaine userNas={userNas} />} />
           </Routes>
         )}
         {!isLoggedIn && (
-          <Login onLogin={handleLogin} loginError={loginError} setLoginError={setLoginError} />
+          <Routes>
+            <Route path="/login" element={<Login onLogin={handleLogin} loginError={loginError} setLoginError={setLoginError} />} />
+          </Routes>
         )}
       </div>
       <Snackbar anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} open={snackbarOpen} autoHideDuration={5000} onClose={handleCloseSnackbar}>
