@@ -110,6 +110,7 @@ hotelroute.get("/chaines", async (req, res) => {
     res.json(chains.rows);
 });
 
+
 // Page used: Chambre.js (reservation page for each room)
 // Get info about room by hotel name & room number
 hotelroute.get("/chambre", async (req, res) => {
@@ -192,9 +193,11 @@ hotelroute.get("/chain/telephones", async (req, res) => {
 hotelroute.get("/chain/courriels", async (req, res) => {
     let nomChaine = req.query.nomChaine;
 
-    const phones = await pool.query(
-        `SELECT courriel FROM ChaineHoteliere_Courriel WHERE nomChaine = $1`,
-        [nomChaine]
+    const phones = await pool.query(`
+        SELECT courriel 
+        FROM ChaineHoteliere_Courriel 
+        WHERE nomChaine = $1
+        `, [nomChaine]
     );
 
     res.json(phones.rows);
@@ -236,9 +239,7 @@ hotelroute.post("/chambre/reserver", async (req, res) => {
             estEnregistre
         ) 
         VALUES
-        (
-            $1, $2, $3, $4, $5, $6, $7, $8
-        )
+        ($1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING *`,
             [
                 startDate,
@@ -259,9 +260,10 @@ hotelroute.post("/chambre/reserver", async (req, res) => {
     }
 })
 
+
 // Page used: EmployeeCheckIn.js
 // Get hotel info about the hotel that the employee works at, given NAS
-hotelroute.get("/employee/hotel", async (req, res) => {
+hotelroute.get("/employe/hotel", async (req, res) => {
     let employeeNas = req.query.employeeNas;
 
     const hotel = await pool.query(
@@ -275,9 +277,10 @@ hotelroute.get("/employee/hotel", async (req, res) => {
     res.json(hotel.rows);
 });
 
+
 // Page used: EmployeeCheckIn.js
 // Get existing reservations at the hotel that the employee works at, given NAS
-hotelroute.get("/employee/reservations", async (req, res) => {
+hotelroute.get("/employe/reservations", async (req, res) => {
     console.log("/reservations working");
     let employeeNas = req.query.employeeNas;
     console.log(employeeNas);
@@ -304,7 +307,7 @@ hotelroute.get("/employee/reservations", async (req, res) => {
 
 // Page used: EmployeeCheckIn.js
 // Check in reservation with employee NAS
-hotelroute.put("/employee/checkin", async (req, res) => {
+hotelroute.put("/employe/checkin", async (req, res) => {
     console.log("/employee/checkin working");
     try {
         const { dateDebut, numero, nomHotel, nasEmploye } = req.body;
@@ -329,6 +332,162 @@ hotelroute.put("/employee/checkin", async (req, res) => {
         console.error("Error while checking in: " + error);
     }
 });
+
+
+// Page used: EmployeeCheckIn.js
+// Get rooms at hotel that employee works at
+hotelroute.get("/employe/chambresdisponibles", async (req, res) => {
+    console.log("/employe/chambresdisponibles working")
+    let nomHotel = req.query.nomHotel;
+    let dateDebut = req.query.dateDebut;
+    let dateFin = req.query.dateFin;
+
+    try {
+        let queryString = `
+        SELECT DISTINCT chambre.* 
+        FROM Chambre AS chambre
+        WHERE chambre.nomHotel = '` + nomHotel + `'
+        AND NOT EXISTS (
+            SELECT 1
+            FROM Location AS location
+            WHERE location.nomHotel = chambre.nomHotel
+            AND location.numero = chambre.numero
+            AND NOT (
+        `
+
+        if (dateFin != null) {
+            queryString += `location.dateDebut > '` + dateFin.toString() + `'`;
+
+            if (dateDebut != null) {
+                queryString += ` OR location.dateFin < '` + dateDebut.toString() + `'`;
+            }
+        } else if (dateDebut != null) {
+            queryString += ` location.dateFin < '` + dateDebut.toString() + `'`;
+        }
+        queryString += `))`
+
+        const rooms = await pool.query(queryString);
+
+        res.json(rooms.rows);
+    } catch (error) {
+        console.error(error);
+    }
+});
+
+
+// Page used: EmployeeCheckIn.js
+// Get user profile info by NAS
+hotelroute.get("/employe/clientprofil", async (req, res) => {
+    console.log("/employe/clientprofil working");
+
+    let clientNas = req.query.clientNas;
+    console.log(clientNas);
+
+    try {
+        const client = await pool.query(`
+            SELECT utilisateur.*, client.dateEnregistrement
+            FROM Utilisateur AS utilisateur
+            LEFT JOIN Client AS client ON utilisateur.nas = client.nas
+            WHERE utilisateur.nas = $1
+        `, [clientNas]);
+
+        res.json(client.rows[0]);
+    } catch (error) {
+        console.error(error);
+    }
+});
+
+
+// Page used: EmployeeCheckIn.js
+// Get all existing usernames to prevent duplicate creations
+hotelroute.get("/employe/nomutilisateurs", async (req, res) => {
+    console.log("/employe/nomutilisateurs working");
+
+    try {
+        const usernames = await pool.query(`
+            SELECT nomutilisateur
+            FROM Utilisateur
+        `);
+
+        res.json(usernames.rows);
+    } catch (error) {
+        console.error(error);
+    }
+});
+
+
+// Page used: EmployeeCheckIn.js
+// Create new user
+hotelroute.put("/employe/nouvelclient", async (req, res) => {
+    console.log("/employe/nouvelclient working")
+
+    const { nas, adresse, prenom, nomFamille, nomUtilisateur,  motDePasse, dateEnregistrement } = req.body;
+    console.log(nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse, dateEnregistrement);
+
+    try {
+        // Insert into Utilisateur table
+        await pool.query(`
+            INSERT INTO Utilisateur (nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse)
+            VALUES ($1, $2, $3, $4, $5, $6)
+        `, [nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse]);
+
+        // Insert into Client table
+        await pool.query(`
+            INSERT INTO Client (nas, dateEnregistrement)
+            VALUES ($1, $2)
+        `, [nas, dateEnregistrement]);
+
+        const newUser = await pool.query(`
+            SELECT *
+            FROM Utilisateur
+            WHERE nas = $1
+        `, [nas]);
+
+        // Send new user back as response
+        res.json(newUser.rows[0]);
+        
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Error creating new client." });
+    }
+});
+
+
+// Page used: EmployeeCheckIn.js
+// Onsite rental creation
+hotelroute.put("/employe/nouvellelocation", async (req, res) => {
+    console.log("/employe/nouvellelocation working")
+
+    const { dateDebut, dateFin, dateReserve, nasClient, numero, nomHotel, nasEmploye, estEnregistre } = req.body;
+    console.log(dateDebut, dateFin, dateReserve, nasClient, numero, nomHotel, nasEmploye, estEnregistre);
+
+    try {
+        const newRental = await pool.query<HotelLocation>(`
+        INSERT INTO Location
+        (
+            dateDebut,
+            dateFin,
+            dateReserve,
+            nasClient,
+            numero,
+            nomHotel,
+            nasEmploye,
+            estEnregistre
+        ) 
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        RETURNING *
+        `, [dateDebut, dateFin, dateReserve, nasClient, numero, nomHotel, nasEmploye, estEnregistre]);
+        
+        res.json({ newRental });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Error creating onsite rental." });
+    }
+});
+
+
+
 
 
 // Get all hotels of all chains
