@@ -12,9 +12,11 @@ import Alert from '@mui/material/Alert';
 import { Login } from './pages/Login';
 import { Chambres } from './pages/Chambres';
 import { Chambre } from './pages/Chambre';
-import { EmployeeHotel } from './pages/EmployeeHotel';
-import { EmployeeChaine } from './pages/EmployeeChaine';
 import { EmployeeCheckIn } from './pages/EmployeeCheckIn';
+import { EmployeeManageClients } from './pages/EmployeeManageClients';
+import { EmployeeManageEmployees } from './pages/EmployeeManageEmployees';
+import { EmployeeManageHotels } from './pages/EmployeeManageHotels';
+import { EmployeeManageRooms } from './pages/EmployeeManageRooms';
 
 function App({ children }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -52,7 +54,7 @@ function App({ children }) {
     } else if (userType === 'client') {
       navigate('/chambres');
     } else if (userType === 'employee') {
-      navigate('/employee/checkin');
+      navigate('/employe/checkin');
     }
   }, [isLoggedIn, userType]);
 
@@ -84,9 +86,11 @@ function App({ children }) {
             </div>
             {isLoggedIn && userType === 'employee' && (
               <Breadcrumbs style={{ margin: '-0.5rem 0 1rem 0' }}>
-                <Link to="/employee/checkin" className="breadcrumbs-link">Enregistrement</Link>
-                <Link to="/employee/hotel" className="breadcrumbs-link">Hotel</Link>
-                <Link to="/employee/chaine" className="breadcrumbs-link">Chaine</Link>
+                <Link to="/employe/checkin" className="breadcrumbs-link">Enregistrement</Link>
+                <Link to="/employe/gerer-clients" className="breadcrumbs-link">Clients</Link>
+                <Link to="/employe/gerer-employes" className="breadcrumbs-link">Employés</Link>
+                <Link to="/employe/gerer-hotels" className="breadcrumbs-link">Hotels</Link>
+                <Link to="/employe/gerer-chambres" className="breadcrumbs-link">Chambres</Link>
               </Breadcrumbs>
             )}
           </div>
@@ -105,9 +109,11 @@ function App({ children }) {
         )}
         {isLoggedIn && userType === 'employee' && (
           <Routes>
-            <Route path="/employee/checkin" element={<EmployeeCheckIn userNas={userNas} />} />
-            <Route path="/employee/hotel" element={<EmployeeHotel userNas={userNas} />} />
-            <Route path="/employee/chaine" element={<EmployeeChaine userNas={userNas} />} />
+            <Route path="/employe/checkin" element={<EmployeeCheckIn userNas={userNas} />} />
+            <Route path="/employe/gerer-clients" element={<EmployeeManageClients userNas={userNas} />} />
+            <Route path="/employe/gerer-employes" element={<EmployeeManageEmployees userNas={userNas} />} />
+            <Route path="/employe/gerer-hotels" element={<EmployeeManageHotels userNas={userNas} />} />
+            <Route path="/employe/gerer-chambres" element={<EmployeeManageRooms userNas={userNas} />} />
           </Routes>
         )}
         {!isLoggedIn && (

@@ -308,7 +308,7 @@ hotelroute.get("/employe/reservations", async (req, res) => {
 // Page used: EmployeeCheckIn.js
 // Check in reservation with employee NAS
 hotelroute.put("/employe/checkin", async (req, res) => {
-    console.log("/employee/checkin working");
+    console.log("/employe/checkin working");
     try {
         const { dateDebut, numero, nomHotel, nasEmploye } = req.body;
         console.log("Data received:");
@@ -375,7 +375,7 @@ hotelroute.get("/employe/chambresdisponibles", async (req, res) => {
 });
 
 
-// Page used: EmployeeCheckIn.js
+// Page used: EmployeeCheckIn.js, EmployeeManageClients.js
 // Get user profile info by NAS
 hotelroute.get("/employe/clientprofil", async (req, res) => {
     console.log("/employe/clientprofil working");
@@ -421,7 +421,7 @@ hotelroute.get("/employe/nomutilisateurs", async (req, res) => {
 hotelroute.put("/employe/nouvelclient", async (req, res) => {
     console.log("/employe/nouvelclient working")
 
-    const { nas, adresse, prenom, nomFamille, nomUtilisateur,  motDePasse, dateEnregistrement } = req.body;
+    const { nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse, dateEnregistrement } = req.body;
     console.log(nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse, dateEnregistrement);
 
     try {
@@ -445,7 +445,7 @@ hotelroute.put("/employe/nouvelclient", async (req, res) => {
 
         // Send new user back as response
         res.json(newUser.rows[0]);
-        
+
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: "Error creating new client." });
@@ -477,7 +477,7 @@ hotelroute.put("/employe/nouvellelocation", async (req, res) => {
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING *
         `, [dateDebut, dateFin, dateReserve, nasClient, numero, nomHotel, nasEmploye, estEnregistre]);
-        
+
         res.json({ newRental });
 
     } catch (error) {
@@ -487,6 +487,42 @@ hotelroute.put("/employe/nouvellelocation", async (req, res) => {
 });
 
 
+// Page used: EmployeeManageClients.js
+// Get all clients & associated info
+hotelroute.get("/employe/tousclients", async (req, res) => {
+    console.log("/employe/tousclients working");
+
+    try {
+        const allClients = await pool.query(`
+            SELECT client.*, utilisateur.*
+            FROM Client as client
+            LEFT JOIN Utilisateur as utilisateur 
+            ON client.nas = utilisateur.nas
+        `);
+
+        console.log(allClients.rows)
+        res.json(allClients.rows);
+    } catch (error) {
+        console.error(error);
+    }
+});
+
+
+// Page used: EmployeeManageClients.js
+// Update client info
+hotelroute.put('/employe/miseajourclient', async (req, res) => {
+    console.log('/employe/miseajourclient working');
+    const { nas, prenom, nomFamille, adresse, nomUtilisateur, motDePasse } = req.body;
+    console.log(nas, prenom, nomFamille, adresse, nomUtilisateur, motDePasse);
+
+    await pool.query(`
+        UPDATE Utilisateur
+        SET prenom = $1, nomFamille = $2, adresse = $3, nomUtilisateur = $4, motDePasse = $5
+        WHERE nas = $6
+    `, [prenom, nomFamille, adresse, nomUtilisateur, motDePasse, nas]);
+
+    res.status(200).send("Check-in successful");
+});
 
 
 

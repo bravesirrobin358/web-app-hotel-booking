@@ -500,6 +500,9 @@ export function EmployeeCheckIn({ userNas }) {
                             />
                         </LocalizationProvider>
                     </div>
+                    <Typography variant="h5" sx={{ fontSize: '1.2rem', marginTop: '1rem' }}>
+                        Chambre:
+                    </Typography>
                     <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'start' }}>
                         {rooms.map(room => (
                             <Card
@@ -533,7 +536,15 @@ export function EmployeeCheckIn({ userNas }) {
                                 </CardActionArea>
                             </Card>
                         ))}
+                        {rooms.length === 0 && (
+                            <Typography color="text.secondary" sx={{ marginTop: '0.5rem' }}>
+                                Aucune chambre disponible pour cette période!
+                            </Typography>
+                        )}
                     </div>
+                    <Typography variant="h5" sx={{ fontSize: '1.2rem', marginTop: '2rem' }}>
+                        Info client:
+                    </Typography>
                     <div style={{ display: 'flex', flexDirection: 'row' }}>
                         <TextField
                             label="Client NAS"
@@ -557,7 +568,7 @@ export function EmployeeCheckIn({ userNas }) {
                             onChange={(event) => setClientFirstName(event.target.value)}
                         />
                         <TextField
-                            label="Nom Famille"
+                            label="Nom famille"
                             variant="outlined"
                             value={clientLastName}
                             disabled={userExists}
