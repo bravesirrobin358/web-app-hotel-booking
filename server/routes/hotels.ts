@@ -579,7 +579,6 @@ hotelroute.get("/employe/tousemployes", async (req, res) => {
             LEFT JOIN Travaille AS travaille ON employe.nas = travaille.nas
         `);
 
-        console.log(allEmployees.rows)
         res.json(allEmployees.rows);
     } catch (error) {
         console.error(error);
@@ -600,8 +599,8 @@ hotelroute.get("/employe/toushotels", async (req, res) => {
 // Update employee info
 hotelroute.put('/employe/miseajouremploye', async (req, res) => {
     console.log('/employe/miseajouremploye working');
-    const { nas, prenom, nomFamille, adresse, nomUtilisateur, motDePasse, nomHotel, poste } = req.body;
-    console.log(nas, prenom, nomFamille, adresse, nomUtilisateur, motDePasse, nomHotel, poste);
+    const { nas, prenom, nomFamille, adresse, nomUtilisateur, motDePasse, ancienNomHotel, nomHotel, poste } = req.body;
+    console.log(nas, prenom, nomFamille, adresse, nomUtilisateur, motDePasse, ancienNomHotel, nomHotel, poste);
 
     try {
         // Update Utilisateur table
@@ -619,12 +618,30 @@ hotelroute.put('/employe/miseajouremploye', async (req, res) => {
                 WHERE nas = $2
             `, [poste, nas]);
 
-            // Update Travaille table
-            await pool.query(`
-                UPDATE Travaille
-                SET nomHotel = $1
-                WHERE nas = $2
-            `, [nomHotel, nas])
+            if (ancienNomHotel === null && nomHotel !== null) { 
+                console.log("ancienNomHotel === null && nomHotel !== null")
+                // If employee didn't work at a hotel and now does
+                await pool.query(`
+                    INSERT INTO Travaille (nomHotel, nas)
+                    VALUES ($1, $2)
+                `, [nomHotel, nas]);
+
+            } else if (ancienNomHotel !== null && nomHotel !== null) {
+                console.log("ancienNomHotel !== null && nomHotel !== null")
+                // If employee is just switching hotels
+                await pool.query(`
+                    UPDATE Travaille
+                    SET nomHotel = $1
+                    WHERE nas = $2
+                `, [nomHotel, nas]);
+
+            } else if (ancienNomHotel !== null && nomHotel === null) {
+                console.log("ancienNomHotel !== null && nomHotel === null")
+                // If employee no longer works at a hotel
+                await pool.query(`
+                    DELETE FROM Travaille WHERE nas = $1
+                `, [nas]);
+            }
         }
 
         res.status(200).send("Employee information updated successfully");
@@ -655,11 +672,13 @@ hotelroute.post("/employe/nouvelemploye", async (req, res) => {
             VALUES ($1, $2)
         `, [nas, poste]);
 
-        // Insert into Travaille table
-        await pool.query(`
-            INSERT INTO Travaille (nomHotel, nas)
-            VALUES ($1, $2)
-        `, [nomHotel, nas])
+        if (nomHotel !== "") {
+            // Insert into Travaille table
+            await pool.query(`
+                INSERT INTO Travaille (nomHotel, nas)
+                VALUES ($1, $2)
+            `, [nomHotel, nas])
+        }
 
         res.status(200).send("Employee created successfully");
     } catch (error) {
@@ -693,6 +712,7 @@ hotelroute.delete('/employe/supprimeremploye', async (req, res) => {
 });
 
 
+// Page used: EmployeeManageHotels.js
 // Create new hotel
 hotelroute.post("/employe/nouvelhotel", async (req, res) => {
     console.log("/employe/nouvelhotel working")
@@ -747,8 +767,26 @@ hotelroute.post("/employe/nouvelhotel", async (req, res) => {
 });
 
 
+// Page used: EmployeeManageHotels.js
+// Edit hotel info
+hotelroute.put('/employe/miseajourhotel', async (req, res) => {
+    console.log('/employe/miseajourhotel working');
+    const { ancienNomHotel, nomHotel, nomChaine, classification, adresse, courriel } = req.body;
+    console.log( ancienNomHotel, nomHotel, nomChaine, classification, adresse, courriel);
 
+    try {
+        // Update Hotel table
+        await pool.query(`
+            UPDATE Hotel
+            SET nomHotel = $2, nomChaine = $3, classification = $4, adresse = $5, courriel = $6
+            WHERE nomHotel = $1
+        `, [ancienNomHotel, nomHotel, nomChaine, classification, adresse, courriel]);
 
+        res.status(200).send("Hotel information updated successfully");
+    } catch (error) {
+        console.error(error);
+    }
+});
 
 
 

@@ -66,6 +66,7 @@ declare global {
     courriel VARCHAR(255) NOT NULL UNIQUE,
     PRIMARY KEY (courriel),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
+    ON DELETE CASCADE
     )
     `);
 
@@ -77,6 +78,7 @@ declare global {
     numeroTelephone BIGINT NOT NULL UNIQUE,
     PRIMARY KEY (numeroTelephone),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
+    ON DELETE CASCADE
     )
     `);
     
@@ -131,7 +133,7 @@ declare global {
     nasGestionnaire NUMERIC(9,0) NOT NULL,
     PRIMARY KEY (nomHotel),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
-    ON DELETE SET NULL,
+    ON DELETE CASCADE,
     FOREIGN KEY (nasGestionnaire) REFERENCES Employe (nas)
     ON DELETE SET NULL
     )
@@ -145,7 +147,8 @@ declare global {
     nas NUMERIC(9,0),
     PRIMARY KEY (nas),
     FOREIGN KEY (nomHotel) REFERENCES Hotel (nomHotel)
-    ON DELETE SET NULL,
+    ON UPDATE CASCADE
+    ON DELETE CASCADE,
     FOREIGN KEY (nas) REFERENCES Employe (nas)
     ON DELETE CASCADE
     )
@@ -159,6 +162,8 @@ declare global {
     numeroTelephone BIGINT NOT NULL UNIQUE,
     PRIMARY KEY (numeroTelephone),
     FOREIGN KEY (nomHotel) REFERENCES Hotel (nomHotel)
+    ON UPDATE CASCADE
+    ON DELETE CASCADE
     )
     `);
 
@@ -174,6 +179,7 @@ declare global {
     vue VARCHAR(255) NOT NULL CHECK(vue IN ('MONTAGNE', 'MER', 'AUCUN')),
     PRIMARY KEY (numero, nomHotel),
     FOREIGN KEY (nomHotel) REFERENCES Hotel (nomHotel)
+    ON UPDATE CASCADE
     ON DELETE CASCADE
     )
     `);
@@ -187,6 +193,7 @@ declare global {
     probleme VARCHAR(255) NOT NULL,
     PRIMARY KEY (numero, nomHotel, probleme),
     FOREIGN KEY (numero, nomHotel) REFERENCES Chambre (numero, nomHotel)
+    ON UPDATE CASCADE
     ON DELETE CASCADE
     )
     `);
@@ -200,6 +207,7 @@ declare global {
     commodite VARCHAR(255) NOT NULL,
     PRIMARY KEY (numero, nomHotel, commodite),
     FOREIGN KEY (numero, nomHotel) REFERENCES Chambre (numero, nomHotel)
+    ON UPDATE CASCADE
     ON DELETE CASCADE
     )
     `);
@@ -219,6 +227,7 @@ declare global {
     estEnregistre BOOL,
     PRIMARY KEY (id),
     FOREIGN KEY (numero, nomHotel) REFERENCES Chambre (numero, nomHotel)
+    ON UPDATE CASCADE
     ON DELETE SET NULL,
     FOREIGN KEY (nasClient) REFERENCES Client (nas)
     ON DELETE SET NULL,

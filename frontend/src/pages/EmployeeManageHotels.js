@@ -94,38 +94,40 @@ export function EmployeeManageHotels({ userNas }) {
         }
     }
 
-    // async function updateHotel() {
-    //     if (selectedHotel.nomhotel !== selectedHotel.originalHotelName && existingHotelNames.includes(selectedHotel.nomhotel)) {
-    //         setSnackbarSeverity('error');
-    //         setSnackbarMessage("Ce nom d'hôtel est déjà pris.");
-    //         setSnackbarOpen(true);
-    //     } else {
-    //         // try {
-    //         //     await axios.put('/employe/miseajourhotel', {
-    //         //         nomHotel: selectedHotel.nomhotel,
-    //         //         prenom: selectedHotel.prenom,
-    //         //         nomFamille: selectedHotel.nomfamille,
-    //         //         adresse: selectedHotel.adresse,
-    //         //         nomUtilisateur: selectedHotel.nomutilisateur,
-    //         //         motDePasse: selectedHotel.motdepasse,
-    //         //         nomHotel: selectedHotel.nomhotel,
-    //         //         poste: selectedHotel.poste
-    //         //     });
+    async function updateHotel() {
+        if (selectedHotel.nomhotel !== selectedHotel.originalHotelName && existingHotelNames.includes(selectedHotel.nomhotel)) {
+            setSnackbarSeverity('error');
+            setSnackbarMessage("Ce nom d'hôtel est déjà pris.");
+            setSnackbarOpen(true);
+        } else if (selectedHotel.courriel !== selectedHotel.originalEmail && existingHotelEmails.includes(selectedHotel.courriel)) {
+            setSnackbarSeverity('error');
+            setSnackbarMessage("Ce courriel est déjà pris.");
+            setSnackbarOpen(true);
+        } else {
+            try {
+                await axios.put('/employe/miseajourhotel', {
+                    ancienNomHotel: selectedHotel.originalHotelName,
+                    nomHotel: selectedHotel.nomhotel,
+                    nomChaine: selectedHotel.nomchaine,
+                    classification: selectedHotel.classification,
+                    adresse: selectedHotel.adresse,
+                    courriel: selectedHotel.courriel
+                });
 
-    //         //     getHotels();
+                getHotels();
 
-    //         //     setSnackbarSeverity('success');
-    //         //     setSnackbarMessage("Mise à jour réussie de l'employé.");
-    //         //     setSnackbarOpen(true)
-    //         //     setEditDialogOpen(false);
-    //         // } catch (error) {
-    //         //     console.error(error);
-    //         //     setSnackbarSeverity('error');
-    //         //     setSnackbarMessage("Erreur avec la mise à jour de l'employé.");
-    //         //     setSnackbarOpen(true)
-    //         // }
-    //     }
-    // }
+                setSnackbarSeverity('success');
+                setSnackbarMessage("Mise à jour réussie de l'hôtel.");
+                setSnackbarOpen(true)
+                setEditDialogOpen(false);
+            } catch (error) {
+                console.error(error);
+                setSnackbarSeverity('error');
+                setSnackbarMessage("Erreur avec la mise à jour de l'hôtel.");
+                setSnackbarOpen(true)
+            }
+        }
+    }
 
     // async function deleteHotel() {
     //     try {
@@ -195,7 +197,7 @@ export function EmployeeManageHotels({ userNas }) {
         setSelectedHotel({
             ...hotel,
             originalHotelName: hotel.nomhotel,
-            originalChainName: hotel.nomhotel
+            originalEmail: hotel.courriel
         }); // Store original values
         setEditDialogOpen(true);
     }
@@ -382,6 +384,10 @@ export function EmployeeManageHotels({ userNas }) {
                             onChange={(e) => setSelectedHotel({ ...selectedHotel, nasgestionnaire: e.target.value })}
                         />
                     </div>
+                    <Typography>
+                        Le nombre de chambres ne peut pas être modifié manuellement, seulement 
+                        en ajoutant ou supprimant des chambres à l'hôtel.
+                    </Typography>
                     <div style={{ display: 'flex', flexDirection: 'row', marginTop: '1rem' }}>
                         <Button
                             color="error"
@@ -393,7 +399,7 @@ export function EmployeeManageHotels({ userNas }) {
                         </Button>
                         <Button
                             variant="contained"
-                            // onClick={updateHotel} 
+                            onClick={updateHotel}
                             sx={{ fontSize: '1rem' }}
                         >
                             mettre à jour
@@ -501,6 +507,10 @@ export function EmployeeManageHotels({ userNas }) {
                                 ))}
                         </TextField>
                     </div>
+                    <Typography>
+                        Le nombre de chambres ne peut pas être modifié manuellement, seulement 
+                        en ajoutant ou supprimant des chambres à l'hôtel après sa création.
+                    </Typography>
                     <div style={{ display: 'flex', flexDirection: 'row', marginTop: '1rem' }}>
                         <Button
                             variant="contained"

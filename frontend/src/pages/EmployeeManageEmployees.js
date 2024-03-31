@@ -93,6 +93,18 @@ export function EmployeeManageEmployees({ userNas }) {
     }
 
     async function updateEmployee() {
+        console.log(
+            selectedEmployee.nas, 
+            selectedEmployee.prenom, 
+            selectedEmployee.nomfamille, 
+            selectedEmployee.adresse,
+            selectedEmployee.nomutilisateur,
+            selectedEmployee.motdepasse,
+            selectedEmployee.originalHotel,
+            selectedEmployee.nomhotel,
+            selectedEmployee.poste
+        )
+
         if (selectedEmployee.nomutilisateur !== selectedEmployee.originalUsername && existingUsernames.includes(selectedEmployee.nomutilisateur)) {
             setSnackbarSeverity('error');
             setSnackbarMessage("Ce nom d'utilisateur est déjà pris.");
@@ -106,6 +118,7 @@ export function EmployeeManageEmployees({ userNas }) {
                     adresse: selectedEmployee.adresse,
                     nomUtilisateur: selectedEmployee.nomutilisateur,
                     motDePasse: selectedEmployee.motdepasse,
+                    ancienNomHotel: selectedEmployee.originalHotel,
                     nomHotel: selectedEmployee.nomhotel,
                     poste: selectedEmployee.poste
                 });
@@ -149,7 +162,7 @@ export function EmployeeManageEmployees({ userNas }) {
     async function createEmployee() {
         console.log(newEmployee)
         if (!newEmployee.nas || !newEmployee.prenom || !newEmployee.nomfamille || !newEmployee.adresse ||
-            !newEmployee.nomutilisateur || !newEmployee.motdepasse || !newEmployee.nomhotel || !newEmployee.poste) {
+            !newEmployee.nomutilisateur || !newEmployee.motdepasse || !newEmployee.poste) {
             setSnackbarSeverity('error');
             setSnackbarMessage("Veuillez remplir tous les champs.");
             setSnackbarOpen(true);
@@ -380,6 +393,7 @@ export function EmployeeManageEmployees({ userNas }) {
                             onChange={(e) => setSelectedEmployee({ ...selectedEmployee, nomhotel: e.target.value })}
                             disabled={selectedEmployee.poste === 'gestionnaire'}
                         >
+                            <option value="">AUCUN</option>
                             {allHotels.map((option) => (
                                 <option key={option.nomhotel} value={option.nomhotel}>
                                     {option.nomhotel}
@@ -507,6 +521,7 @@ export function EmployeeManageEmployees({ userNas }) {
                             sx={{ width: '20rem', margin: '0 1rem 1rem 0' }}
                             onChange={(e) => setNewEmployee({ ...newEmployee, nomhotel: e.target.value })}
                         >
+                            <option value="">AUCUN</option>
                             {allHotels.map((option) => (
                                 <option key={option.nomhotel} value={option.nomhotel}>
                                     {option.nomhotel}
