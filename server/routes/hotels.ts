@@ -102,7 +102,7 @@ hotelroute.get("/chambres", async (req, res) => {
 });
 
 
-// Page used: Chambres.js (client home page)
+// Page used: Chambres.js (client home page), EmployeeManageHotels.js
 // Get all chains
 hotelroute.get("/chaines", async (req, res) => {
     const chains = await pool.query<ChaineHoteliere>("SELECT * FROM ChaineHoteliere");
@@ -586,7 +586,7 @@ hotelroute.get("/employe/tousemployes", async (req, res) => {
     }
 });
 
-// Page used: EmployeeManageEmployees.js
+// Page used: EmployeeManageEmployees.js, EmployeeManageHotels.js
 // Get all hotel names of all chains
 hotelroute.get("/employe/toushotels", async (req, res) => {
     console.log("/employe/toushotels working")
@@ -639,8 +639,8 @@ hotelroute.put('/employe/miseajouremploye', async (req, res) => {
 hotelroute.post("/employe/nouvelemploye", async (req, res) => {
     console.log("/employe/nouvelemploye working")
 
-    const { nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse, poste } = req.body;
-    console.log(nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse, poste);
+    const { nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse, nomHotel, poste } = req.body;
+    console.log(nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse, nomHotel, poste);
 
     try {
         // Insert into Utilisateur table
@@ -654,6 +654,12 @@ hotelroute.post("/employe/nouvelemploye", async (req, res) => {
             INSERT INTO Employe (nas, poste)
             VALUES ($1, $2)
         `, [nas, poste]);
+
+        // Insert into Travaille table
+        await pool.query(`
+            INSERT INTO Travaille (nomHotel, nas)
+            VALUES ($1, $2)
+        `, [nomHotel, nas])
 
         res.status(200).send("Employee created successfully");
     } catch (error) {
@@ -685,6 +691,62 @@ hotelroute.delete('/employe/supprimeremploye', async (req, res) => {
         console.error(error);
     }
 });
+
+
+// Create new hotel
+hotelroute.post("/employe/nouvelhotel", async (req, res) => {
+    console.log("/employe/nouvelhotel working")
+
+    const { nomHotel, nomChaine, classification, adresse, courriel, nombreChambres, nasGestionnaire } = req.body;
+    console.log(nomHotel, nomChaine, classification, adresse, courriel, nombreChambres, nasGestionnaire);
+
+    try {
+        // Change employee's job
+        await pool.query(`
+            UPDATE Employe
+            SET poste = 'gestionnaire'
+            WHERE nas = $1
+        `, [nasGestionnaire]);
+
+        // Insert hotel
+        await pool.query<Hotel>(`
+        INSERT INTO Hotel 
+        (
+            nomHotel, 
+            nomChaine, 
+            classification, 
+            adresse, 
+            courriel, 
+            nombreChambres, 
+            nasGestionnaire
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
+            `, [
+                nomHotel, 
+                nomChaine, 
+                classification, 
+                adresse, 
+                courriel, 
+                nombreChambres, 
+                nasGestionnaire
+            ]
+        );
+
+        // Change employee's hotel
+        await pool.query(`
+            UPDATE Travaille
+            SET nomHotel = $1
+            WHERE nas = $2
+        `, [nomHotel, nasGestionnaire]);
+
+        res.status(200).send("Hotel creation successful.");
+
+    } catch (error) {
+        console.log(error);
+    }
+});
+
+
 
 
 
@@ -722,36 +784,6 @@ hotelroute.get("/chaines/:chainName", async (req, res) => {
 });
 
 
-// Create new hotel
-hotelroute.post("/hotels", async (req, res) => {
-    const { rows } = await pool.query<Hotel>(`
-    INSERT INTO Hotel 
-    (
-        nomHotel, 
-        nomChaine, 
-        classification, 
-        adresse, 
-        courriel, 
-        nombreChambres, 
-        nasGestionnaire
-	) 
-	VALUES
-    (
-		$1, $2, $3, $4, $5, $6
-	)
-	RETURNING *`,
-        [
-            req.query.nomHotel,
-            req.query.nomChaine,
-            req.query.classification,
-            req.query.adresse,
-            req.query.courriel,
-            req.query.nombreChambres,
-            req.query.nasGestionnaire
-        ]
-    );
 
-    res.json(rows[0]);
-});
 
 export { hotelroute };

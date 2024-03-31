@@ -20,7 +20,7 @@ export function EmployeeManageEmployees({ userNas }) {
     const [EditDialogOpen, setEditDialogOpen] = useState(false);
     const [CreationDialogOpen, setCreationDialogOpen] = useState(false);
     const [selectedEmployee, setSelectedEmployee] = useState({});
-    const [newEmployee, setNewEmployee] = useState({ poste: 'receptionniste' });
+    const [newEmployee, setNewEmployee] = useState({ poste: 'receptionniste', nomhotel: '' });
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [snackbarSeverity, setSnackbarSeverity] = useState('success');
     const [snackbarMessage, setSnackbarMessage] = useState('');
@@ -36,6 +36,15 @@ export function EmployeeManageEmployees({ userNas }) {
         getExistingNas();
         getAllHotels();
     }, []);
+
+    useEffect(() => {
+        if (allHotels.length > 0) {
+            setNewEmployee(prevEmployee => ({
+                ...prevEmployee,
+                nomhotel: allHotels[0].nomhotel
+            }));
+        }
+    }, [allHotels]);
 
     // Get all employees in system
     async function getEmployees() {
@@ -138,8 +147,9 @@ export function EmployeeManageEmployees({ userNas }) {
     }
 
     async function createEmployee() {
-        if (!newEmployee.nas || !newEmployee.prenom || !newEmployee.nomfamille || !newEmployee.adresse || 
-            !newEmployee.nomutilisateur || !newEmployee.motdepasse || !newEmployee.poste) {
+        console.log(newEmployee)
+        if (!newEmployee.nas || !newEmployee.prenom || !newEmployee.nomfamille || !newEmployee.adresse ||
+            !newEmployee.nomutilisateur || !newEmployee.motdepasse || !newEmployee.nomhotel || !newEmployee.poste) {
             setSnackbarSeverity('error');
             setSnackbarMessage("Veuillez remplir tous les champs.");
             setSnackbarOpen(true);
@@ -164,6 +174,7 @@ export function EmployeeManageEmployees({ userNas }) {
                     nomFamille: newEmployee.nomfamille,
                     nomUtilisateur: newEmployee.nomutilisateur,
                     motDePasse: newEmployee.motdepasse,
+                    nomHotel: newEmployee.nomhotel,
                     poste: newEmployee.poste
                 });
 
@@ -449,21 +460,21 @@ export function EmployeeManageEmployees({ userNas }) {
                             label="Prénom"
                             variant="outlined"
                             value={newEmployee.prenom}
-                            sx={{ width: '15rem', margin: '0 1rem 1rem 0' }}
+                            sx={{ width: '14rem', margin: '0 1rem 1rem 0' }}
                             onChange={(e) => setNewEmployee({ ...newEmployee, prenom: e.target.value })}
                         />
                         <TextField
                             label="Nom Famille"
                             variant="outlined"
                             value={newEmployee.nomfamille}
-                            sx={{ width: '15rem', margin: '0 1rem 1rem 0' }}
+                            sx={{ width: '14rem', margin: '0 1rem 1rem 0' }}
                             onChange={(e) => setNewEmployee({ ...newEmployee, nomfamille: e.target.value })}
                         />
                         <TextField
                             label="Adresse"
                             variant="outlined"
                             value={newEmployee.adresse}
-                            sx={{ width: '42rem', margin: '0 1rem 1rem 0' }}
+                            sx={{ width: '40rem', margin: '0 1rem 1rem 0' }}
                             onChange={(e) => setNewEmployee({ ...newEmployee, adresse: e.target.value })}
                         />
                     </div>
@@ -472,7 +483,7 @@ export function EmployeeManageEmployees({ userNas }) {
                             label="Nom utilisateur"
                             variant="outlined"
                             value={newEmployee.nomutilisateur}
-                            sx={{ width: '15rem', margin: '0 1rem 1rem 0' }}
+                            sx={{ width: '20rem', margin: '0 1rem 1rem 0' }}
                             error={existingUsernames.includes(newEmployee.nomutilisateur)}
                             helperText={existingUsernames.includes(newEmployee.nomutilisateur) ? 'Ce nom d\'utilisateur est déjà pris.' : ''}
                             onChange={(e) => setNewEmployee({ ...newEmployee, nomutilisateur: e.target.value })}
@@ -482,16 +493,33 @@ export function EmployeeManageEmployees({ userNas }) {
                             variant="outlined"
                             type='password'
                             value={newEmployee.motdepasse}
-                            sx={{ width: '15rem', margin: '0 1rem 1rem 0' }}
+                            sx={{ width: '19rem', margin: '0 1rem 1rem 0' }}
                             onChange={(e) => setNewEmployee({ ...newEmployee, motdepasse: e.target.value })}
                         />
+                    </div>
+                    <div>
+                        <TextField
+                            select
+                            label="Hotel"
+                            variant="outlined"
+                            value={newEmployee.nomhotel}
+                            SelectProps={{ native: true }}
+                            sx={{ width: '20rem', margin: '0 1rem 1rem 0' }}
+                            onChange={(e) => setNewEmployee({ ...newEmployee, nomhotel: e.target.value })}
+                        >
+                            {allHotels.map((option) => (
+                                <option key={option.nomhotel} value={option.nomhotel}>
+                                    {option.nomhotel}
+                                </option>
+                            ))}
+                        </TextField>
                         <TextField
                             select
                             label="Poste"
                             variant="outlined"
                             value={newEmployee.poste}
                             SelectProps={{ native: true }}
-                            sx={{ width: '10rem', margin: '0 1rem 1rem 0' }}
+                            sx={{ width: '19rem', margin: '0 1rem 1rem 0' }}
                             onChange={(e) => setNewEmployee({ ...newEmployee, poste: e.target.value })}
                         >
                             {possibleJobs.map((option) => (
@@ -509,7 +537,7 @@ export function EmployeeManageEmployees({ userNas }) {
                         </div>
                         <div>
                             • Si vous souhaitez créer un gestionnaire pour un nouvel hôtel,
-                            choisissez d'abord un autre rôle pour l'employé, puis sélectionnez
+                            choisissez d'abord un autre rôle et hôtel pour l'employé, puis sélectionnez
                             cet employé comme gestionnaire pendant la création de l'hôtel.
                         </div>
                     </Typography>
