@@ -66,7 +66,6 @@ declare global {
     courriel VARCHAR(255) NOT NULL UNIQUE,
     PRIMARY KEY (courriel),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
-    ON DELETE CASCADE
     )
     `);
 
@@ -78,7 +77,6 @@ declare global {
     numeroTelephone BIGINT NOT NULL UNIQUE,
     PRIMARY KEY (numeroTelephone),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
-    ON DELETE CASCADE
     )
     `);
     
@@ -133,7 +131,7 @@ declare global {
     nasGestionnaire NUMERIC(9,0) NOT NULL,
     PRIMARY KEY (nomHotel),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
-    ON DELETE CASCADE,
+    ON DELETE SET NULL,
     FOREIGN KEY (nasGestionnaire) REFERENCES Employe (nas)
     ON DELETE SET NULL
     )
@@ -147,7 +145,7 @@ declare global {
     nas NUMERIC(9,0),
     PRIMARY KEY (nas),
     FOREIGN KEY (nomHotel) REFERENCES Hotel (nomHotel)
-    ON DELETE CASCADE,
+    ON DELETE SET NULL,
     FOREIGN KEY (nas) REFERENCES Employe (nas)
     ON DELETE CASCADE
     )
@@ -161,7 +159,6 @@ declare global {
     numeroTelephone BIGINT NOT NULL UNIQUE,
     PRIMARY KEY (numeroTelephone),
     FOREIGN KEY (nomHotel) REFERENCES Hotel (nomHotel)
-    ON DELETE CASCADE
     )
     `);
 
@@ -211,19 +208,20 @@ declare global {
     await pool.query(`
     CREATE TABLE IF NOT EXISTS Location 
     (
+    id VARCHAR(255) NOT NULL,
     dateDebut Date NOT NULL,
     dateFin Date NOT NULL,
     dateReserve Date,
-    nasClient NUMERIC(9,0) NOT NULL,
-    numero INTEGER NOT NULL,
-    nomHotel VARCHAR(255) NOT NULL,
+    nasClient NUMERIC(9,0),
+    numero INTEGER,
+    nomHotel VARCHAR(255),
     nasEmploye NUMERIC(9,0),
     estEnregistre BOOL,
-    PRIMARY KEY (dateDebut, numero, nomHotel),
+    PRIMARY KEY (id),
     FOREIGN KEY (numero, nomHotel) REFERENCES Chambre (numero, nomHotel)
-    ON DELETE CASCADE,
+    ON DELETE SET NULL,
     FOREIGN KEY (nasClient) REFERENCES Client (nas)
-    ON DELETE CASCADE,
+    ON DELETE SET NULL,
     FOREIGN KEY (nasEmploye) REFERENCES Employe (nas)
     ON DELETE SET NULL
     )
@@ -232,6 +230,7 @@ declare global {
     // CREATE TRIGGERS
     const triggerCreate = fs.readFileSync(path.join(__dirname, './sql/declencheurs.sql')).toString();
     await pool.query(triggerCreate);
+    
     // DATA INSERTION
     const dataInsertion = fs.readFileSync(path.join(__dirname, './sql/datainsertion.sql')).toString();
     await pool.query(dataInsertion);

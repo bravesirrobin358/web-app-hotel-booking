@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import { v4 as uuidv4 } from 'uuid';
 import { useParams, Link } from 'react-router-dom';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
@@ -191,10 +192,13 @@ export function Chambre({ userNas }) {
 
     async function reserveRoom(userNas) {
         try {
+            const reservationId = uuidv4();
+
             const response = await axios({
                 method: 'post',
                 url: '/chambre/reserver',
                 data: {
+                    id: reservationId,
                     userNas: userNas,
                     roomNumber: room.numero,
                     hotelName: room.nomhotel,
@@ -205,7 +209,7 @@ export function Chambre({ userNas }) {
             });
 
         } catch (error) {
-            console.error(error.response.data.message);
+            console.error(error);
         }
     }
 

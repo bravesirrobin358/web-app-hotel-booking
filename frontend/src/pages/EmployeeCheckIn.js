@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import dayjs from 'dayjs';
+import { v4 as uuidv4 } from 'uuid';
 
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
@@ -121,7 +122,7 @@ export function EmployeeCheckIn({ userNas }) {
                     clientNas: clientNas
                 }
             });
-            
+
             console.log(response.data)
             if (!response.data) {
                 console.log("no response.data")
@@ -151,9 +152,7 @@ export function EmployeeCheckIn({ userNas }) {
         console.log(userNas);
         try {
             await axios.put('/employe/checkin', {
-                dateDebut: dayjs(reservation.datedebut).format("YYYY-MM-DD"),
-                numero: reservation.numero,
-                nomHotel: reservation.nomhotel,
+                id: reservation.id,
                 nasEmploye: userNas
             });
 
@@ -177,9 +176,9 @@ export function EmployeeCheckIn({ userNas }) {
 
     async function createNewUser() {
         console.log("Creating new user");
-        
+
         try {
-            const newUser = await axios.put('/employe/nouvelclient', {
+            const newUser = await axios.post('/employe/nouveauclient', {
                 nas: clientNas,
                 adresse: clientAddress,
                 prenom: clientFirstName,
@@ -206,8 +205,11 @@ export function EmployeeCheckIn({ userNas }) {
     async function onSiteReserve() {
         console.log("onSiteReserve")
 
+        const reservationId = uuidv4();
+
         try {
-            const location = await axios.put('/employe/nouvellelocation', {
+            const location = await axios.post('/employe/nouvellelocation', {
+                id: reservationId,
                 dateDebut: startDate.format('YYYY-MM-DD'),
                 dateFin: endDate.format('YYYY-MM-DD'),
                 dateReserve: dayjs().format('YYYY-MM-DD'),
@@ -330,7 +332,7 @@ export function EmployeeCheckIn({ userNas }) {
             if (!userExists) {
                 await createNewUser();
             }
-            
+
             await onSiteReserve();
         }
     }
@@ -385,8 +387,8 @@ export function EmployeeCheckIn({ userNas }) {
                     key='directReservation'
                     sx={{
                         textAlign: 'center',
-                        minWidth: '275px',
-                        maxWidth: 'fit-content',
+                        width: '330px',
+                        height: '325px',
                         margin: '1rem 1rem 1rem 1rem',
                         flexDirection: 'row',
                         backgroundColor: '#f0f0f0',
@@ -411,7 +413,7 @@ export function EmployeeCheckIn({ userNas }) {
                         key={index}
                         sx={{
                             textAlign: 'left',
-                            minWidth: '275px',
+                            minWidth: '325px',
                             maxWidth: 'fit-content',
                             margin: '1rem 1rem 1rem 1rem',
                             flexDirection: 'row',
@@ -419,14 +421,17 @@ export function EmployeeCheckIn({ userNas }) {
                             pointerEvents: reservation.estenregistre ? 'none' : 'auto', // Disable pointer events if reservation is checked in
                         }}>
                         <CardContent>
+                            <Typography color="text.secondary" sx={{ fontSize: '0.9rem', mb: 1 }}>
+                                ID: {reservation.id}
+                            </Typography>
                             <Typography sx={{ mb: 1 }} variant="h5" component="div">
                                 Chambre {reservation.numero}
                             </Typography>
                             <Typography sx={{ mb: '0.4rem' }} variant="h7" component="div">
-                                Nom: {reservation.clientprenom} {reservation.clientnomfamille}
+                                Nom: {reservation.clientprenom && reservation.clientnomfamille ? `${reservation.clientprenom} ${reservation.clientnomfamille}` : "SUPPRIMÉ"}
                             </Typography>
                             <Typography sx={{ mb: '0.5rem' }} variant="h7" component="div">
-                                NAS: {reservation.nasclient}
+                                NAS: {reservation.nasclient ? reservation.nasclient : "SUPPRIMÉ"}
                             </Typography>
                             <Typography color="text.secondary">
                                 Date début: {dayjs(reservation.datedebut).format('YYYY-MM-DD')}
@@ -439,7 +444,7 @@ export function EmployeeCheckIn({ userNas }) {
                             </Typography>
                             {reservation.estenregistre && (
                                 <Typography color="text.secondary">
-                                    Employé: {reservation.employeprenom} {reservation.employenomfamille}
+                                    Employé: {reservation.employeprenom && reservation.employenomfamille ? `${reservation.employeprenom} ${reservation.employenomfamille}` : "SUPPRIMÉ"}
                                 </Typography>
                             )}
                         </CardContent>
