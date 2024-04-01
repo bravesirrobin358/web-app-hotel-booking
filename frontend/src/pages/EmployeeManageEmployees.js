@@ -20,7 +20,7 @@ export function EmployeeManageEmployees({ userNas }) {
     const [EditDialogOpen, setEditDialogOpen] = useState(false);
     const [CreationDialogOpen, setCreationDialogOpen] = useState(false);
     const [selectedEmployee, setSelectedEmployee] = useState({});
-    const [newEmployee, setNewEmployee] = useState({ poste: 'receptionniste', nomhotel: '' });
+    const [newEmployee, setNewEmployee] = useState({ poste: 'receptionniste', nomhotel: "" });
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [snackbarSeverity, setSnackbarSeverity] = useState('success');
     const [snackbarMessage, setSnackbarMessage] = useState('');

@@ -129,26 +129,27 @@ export function EmployeeManageHotels({ userNas }) {
         }
     }
 
-    // async function deleteHotel() {
-    //     try {
-    //         await axios.delete('/employe/supprimerhotel', {
-    //             data: {
-    //                 nomHotel: selectedHotel.nomHotel
-    //             }
-    //         });
+    async function deleteHotel() {
+        try {
+            await axios.delete('/employe/supprimerhotel', {
+                data: {
+                    nomHotel: selectedHotel.nomhotel,
+                    nasGestionnaire: selectedHotel.nasgestionnaire
+                }
+            });
 
-    //         getHotels();
-    //         setSnackbarSeverity('success');
-    //         setSnackbarMessage("Employé supprimé avec succès.");
-    //         setSnackbarOpen(true)
-    //         setEditDialogOpen(false);
-    //     } catch (error) {
-    //         console.error(error);
-    //         setSnackbarSeverity('error');
-    //         setSnackbarMessage("Erreur avec la suppression de l'employé.");
-    //         setSnackbarOpen(true)
-    //     }
-    // }
+            getHotels();
+            setSnackbarSeverity('success');
+            setSnackbarMessage("Hôtel supprimé avec succès.");
+            setSnackbarOpen(true)
+            setEditDialogOpen(false);
+        } catch (error) {
+            console.error(error);
+            setSnackbarSeverity('error');
+            setSnackbarMessage("Erreur avec la suppression de l'hôtel.");
+            setSnackbarOpen(true)
+        }
+    }
 
     async function createHotel() {
         console.log(newHotel)
@@ -391,7 +392,7 @@ export function EmployeeManageHotels({ userNas }) {
                     <div style={{ display: 'flex', flexDirection: 'row', marginTop: '1rem' }}>
                         <Button
                             color="error"
-                            // onClick={deleteHotel}
+                            onClick={deleteHotel}
                             variant="outlined"
                             sx={{ marginRight: '1rem', fontSize: '1rem' }}
                         >
