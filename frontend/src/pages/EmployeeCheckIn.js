@@ -117,7 +117,6 @@ export function EmployeeCheckIn({ userNas }) {
     }
 
     async function getNasProfile(clientNas) {
-        console.log("getNasProfile working");
 
         try {
             const response = await axios.get("/employe/clientprofil", {
@@ -126,17 +125,13 @@ export function EmployeeCheckIn({ userNas }) {
                 }
             });
 
-            console.log(response.data)
             if (!response.data) {
-                console.log("no response.data")
                 setUserExists(false);
                 setUserIsStaff(false);
                 clearUserDetails();
             } else {
-                console.log("yes response.data")
                 setUserExists(true);
                 setUserDetails(response.data);
-                console.log("Date enregistrement:", response.data.dateenregistrement);
                 if (!response.data.dateenregistrement) {
                     setUserIsStaff(true);
                 } else {
@@ -149,10 +144,6 @@ export function EmployeeCheckIn({ userNas }) {
     }
 
     async function checkIn(reservation, userNas) {
-        console.log("CheckIn");
-        console.log("reservation:")
-        console.log(reservation);
-        console.log(userNas);
         try {
             await axios.put('/employe/checkin', {
                 id: reservation.id,
@@ -178,7 +169,6 @@ export function EmployeeCheckIn({ userNas }) {
     }
 
     async function createNewUser() {
-        console.log("Creating new user");
 
         try {
             const newUser = await axios.post('/employe/nouveauclient', {
@@ -191,14 +181,12 @@ export function EmployeeCheckIn({ userNas }) {
                 dateEnregistrement: clientSignUpDate.format('YYYY-MM-DD')
             });
 
-            console.log(newUser.data);
             getExistingUsernames();
             setSnackbarSeverity('success');
             setSnackbarMessage('Utilisateur client créé.');
             setSnackbarOpen(true);
             setUserExists(true);
         } catch (error) {
-            console.log(error);
             setSnackbarSeverity('error');
             setSnackbarMessage('La création d\'un client a échoué. Veuillez réessayer.');
             setSnackbarOpen(true);
@@ -206,7 +194,6 @@ export function EmployeeCheckIn({ userNas }) {
     }
 
     async function onSiteReserve() {
-        console.log("onSiteReserve")
 
         const reservationId = uuidv4();
 
@@ -223,7 +210,6 @@ export function EmployeeCheckIn({ userNas }) {
                 estEnregistre: true
             });
 
-            console.log(location);
             setSnackbarSeverity('success');
             setSnackbarMessage('Location créée.');
             setSnackbarOpen(true);
@@ -231,7 +217,6 @@ export function EmployeeCheckIn({ userNas }) {
             getAvailableRooms();
             getReservations();
         } catch (error) {
-            console.log(error);
             setSnackbarSeverity('error');
             setSnackbarMessage('La création de la location a échoué. Veuillez réessayer.');
             setSnackbarOpen(true);
@@ -255,8 +240,6 @@ export function EmployeeCheckIn({ userNas }) {
     }
 
     const handleNewReservation = async () => {
-        console.log("handleNewReservation");
-        console.log(userNas);
         setDialogOpen(true);
     }
 
@@ -290,7 +273,6 @@ export function EmployeeCheckIn({ userNas }) {
     }
 
     const handleCheckIn = async (reservation) => {
-        console.log("handleCheckIn")
         try {
             await checkIn(reservation, userNas);
             setSnackbarSeverity('success');
@@ -313,7 +295,6 @@ export function EmployeeCheckIn({ userNas }) {
     };
 
     const handleOnSiteReservation = async () => {
-        console.log(isValidNas(clientNas));
         if (!selectedRoom || !clientNas || !clientFirstName || !clientLastName || !clientUsername ||
             !clientPassword || !clientAddress) {
             setSnackbarSeverity('error');

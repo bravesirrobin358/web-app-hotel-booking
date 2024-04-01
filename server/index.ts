@@ -66,6 +66,7 @@ declare global {
     courriel VARCHAR(255) NOT NULL UNIQUE,
     PRIMARY KEY (courriel),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
+    ON UPDATE CASCADE
     ON DELETE CASCADE
     )
     `);
@@ -78,6 +79,7 @@ declare global {
     numeroTelephone BIGINT NOT NULL UNIQUE,
     PRIMARY KEY (numeroTelephone),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
+    ON UPDATE CASCADE
     ON DELETE CASCADE
     )
     `);
@@ -133,6 +135,7 @@ declare global {
     nasGestionnaire NUMERIC(9,0) NOT NULL,
     PRIMARY KEY (nomHotel),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
+    ON UPDATE CASCADE
     ON DELETE CASCADE,
     FOREIGN KEY (nasGestionnaire) REFERENCES Employe (nas)
     ON DELETE SET NULL

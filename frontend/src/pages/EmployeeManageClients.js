@@ -43,7 +43,6 @@ export function EmployeeManageClients({ userNas }) {
     async function getClients() {
         try {
             const response = await axios.get('/employe/tousclients', {});
-            console.log(response.data)
             setClients(response.data);
         } catch (error) {
             console.error(error);
@@ -54,7 +53,6 @@ export function EmployeeManageClients({ userNas }) {
     async function getExistingNas() {
         try {
             const response = await axios.get('/employe/tousnas');
-            console.log(response.data)
             const existingNasValues = response.data.map(item => item.nas);
             setExistingNas(existingNasValues);
         } catch (error) {
@@ -63,7 +61,6 @@ export function EmployeeManageClients({ userNas }) {
     }
 
     async function updateClient() {
-        console.log(existingUsernames);
         if (selectedClient.nomutilisateur !== selectedClient.originalUsername && existingUsernames.includes(selectedClient.nomutilisateur)) {
             setSnackbarSeverity('error');
             setSnackbarMessage("Ce nom d'utilisateur est déjà pris.");
@@ -147,8 +144,6 @@ export function EmployeeManageClients({ userNas }) {
                         dateEnregistrement: newClient.dateenregistrement.format('YYYY-MM-DD')
                     }
                 });
-
-                console.log(newUser.data);
 
                 getClients();
                 setSnackbarSeverity('success');

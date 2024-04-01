@@ -207,7 +207,6 @@ hotelroute.get("/chain/courriels", async (req, res) => {
 // Page used: Chambre.js (reservation page for each room)
 // Get existing reservations for this room by hotel name & room number
 hotelroute.get("/chambre/locations", async (req, res) => {
-    console.log()
     let nomHotel = req.query.nomHotel;
     let numero = req.query.numero;
 
@@ -283,9 +282,7 @@ hotelroute.get("/employe/hotel", async (req, res) => {
 // Page used: EmployeeCheckIn.js
 // Get existing reservations at the hotel that the employee works at, given NAS
 hotelroute.get("/employe/reservations", async (req, res) => {
-    console.log("/reservations working");
     let employeeNas = req.query.employeeNas;
-    console.log(employeeNas);
 
     const reservations = await pool.query(`
         SELECT 
@@ -310,12 +307,8 @@ hotelroute.get("/employe/reservations", async (req, res) => {
 // Page used: EmployeeCheckIn.js
 // Check in reservation with employee NAS
 hotelroute.put("/employe/checkin", async (req, res) => {
-    console.log("/employe/checkin working");
     try {
         const { id, nasEmploye } = req.body;
-        console.log("Data received:");
-        console.log("ID:", id);
-        console.log("NAS Employe:", nasEmploye);
 
         const estEnregistre = true;
 
@@ -335,7 +328,6 @@ hotelroute.put("/employe/checkin", async (req, res) => {
 // Page used: EmployeeCheckIn.js
 // Get rooms at hotel that employee works at
 hotelroute.get("/employe/chambresdisponibles", async (req, res) => {
-    console.log("/employe/chambresdisponibles working")
     let nomHotel = req.query.nomHotel;
     let dateDebut = req.query.dateDebut;
     let dateFin = req.query.dateFin;
@@ -376,10 +368,8 @@ hotelroute.get("/employe/chambresdisponibles", async (req, res) => {
 // Page used: EmployeeCheckIn.js, EmployeeManageClients.js
 // Get user profile info by NAS
 hotelroute.get("/employe/clientprofil", async (req, res) => {
-    console.log("/employe/clientprofil working");
 
     let clientNas = req.query.clientNas;
-    console.log(clientNas);
 
     try {
         const client = await pool.query(`
@@ -416,10 +406,8 @@ hotelroute.get("/employe/nomutilisateurs", async (req, res) => {
 // Page used: EmployeeCheckIn.js, EmployeeManageClients.js
 // Create new user client
 hotelroute.post("/employe/nouveauclient", async (req, res) => {
-    console.log("/employe/nouveauclient working")
 
     const { nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse, dateEnregistrement } = req.body;
-    console.log(nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse, dateEnregistrement);
 
     try {
         // Insert into Utilisateur table
@@ -453,11 +441,9 @@ hotelroute.post("/employe/nouveauclient", async (req, res) => {
 // Page used: EmployeeCheckIn.js
 // Onsite rental creation
 hotelroute.post("/employe/nouvellelocation", async (req, res) => {
-    console.log("/employe/nouvellelocation working")
 
     const { id, dateDebut, dateFin, dateReserve, nasClient, numero, nomHotel, nasEmploye, estEnregistre } = req.body;
-    console.log(id, dateDebut, dateFin, dateReserve, nasClient, numero, nomHotel, nasEmploye, estEnregistre);
-
+    
     try {
         const newRental = await pool.query<HotelLocation>(`
         INSERT INTO Location
@@ -488,7 +474,6 @@ hotelroute.post("/employe/nouvellelocation", async (req, res) => {
 // Page used: EmployeeManageClients.js
 // Get all clients & associated info
 hotelroute.get("/employe/tousclients", async (req, res) => {
-    console.log("/employe/tousclients working");
 
     try {
         const allClients = await pool.query(`
@@ -498,7 +483,6 @@ hotelroute.get("/employe/tousclients", async (req, res) => {
             ON client.nas = utilisateur.nas
         `);
 
-        console.log(allClients.rows)
         res.json(allClients.rows);
     } catch (error) {
         console.error(error);
@@ -509,9 +493,7 @@ hotelroute.get("/employe/tousclients", async (req, res) => {
 // Page used: EmployeeManageClients.js
 // Update client info
 hotelroute.put('/employe/miseajourclient', async (req, res) => {
-    console.log('/employe/miseajourclient working');
     const { nas, prenom, nomFamille, adresse, nomUtilisateur, motDePasse } = req.body;
-    console.log(nas, prenom, nomFamille, adresse, nomUtilisateur, motDePasse);
 
     try {
         await pool.query(`
@@ -532,7 +514,6 @@ hotelroute.put('/employe/miseajourclient', async (req, res) => {
 hotelroute.delete('/employe/supprimerclient', async (req, res) => {
 
     const { nas } = req.body;
-    console.log(nas);
 
     try {
         await pool.query(`
@@ -582,9 +563,14 @@ hotelroute.get("/employe/tousemployes", async (req, res) => {
 });
 
 // Page used: EmployeeManageEmployees.js, EmployeeManageHotels.js, EmployeeManageRooms.js
-// Get all hotel names of all chains
+// Get all hotels of all chains
 hotelroute.get("/employe/toushotels", async (req, res) => {
-    const hotelNames = await pool.query<Hotel>('SELECT * FROM Hotel');
+    const hotelNames = await pool.query(`
+        SELECT h.*, array_agg(ht.numeroTelephone) AS numerosTelephone
+        FROM Hotel h
+        LEFT JOIN Hotel_NumeroTelephone ht ON h.nomHotel = ht.nomHotel
+        GROUP BY h.nomHotel
+    `);
 
     res.json(hotelNames.rows);
 });
@@ -593,9 +579,7 @@ hotelroute.get("/employe/toushotels", async (req, res) => {
 // Page used: EmployeeManageEmployees.js
 // Update employee info
 hotelroute.put('/employe/miseajouremploye', async (req, res) => {
-    console.log('/employe/miseajouremploye working');
     const { nas, prenom, nomFamille, adresse, nomUtilisateur, motDePasse, ancienNomHotel, nomHotel, poste } = req.body;
-    console.log(nas, prenom, nomFamille, adresse, nomUtilisateur, motDePasse, ancienNomHotel, nomHotel, poste);
 
     try {
         // Update Utilisateur table
@@ -613,12 +597,7 @@ hotelroute.put('/employe/miseajouremploye', async (req, res) => {
                 WHERE nas = $2
             `, [poste, nas]);
 
-            console.log(ancienNomHotel);
-            console.log(nomHotel);
-            console.log(" ")
-
             if (!ancienNomHotel && nomHotel) {
-                console.log("ancienNomHotel is empty && nomHotel isn't empty")
                 // If employee didn't work at a hotel and now does
                 await pool.query(`
                     INSERT INTO Travaille (nomHotel, nas)
@@ -626,7 +605,6 @@ hotelroute.put('/employe/miseajouremploye', async (req, res) => {
                 `, [nomHotel, nas]);
 
             } else if (ancienNomHotel && nomHotel) {
-                console.log("ancienNomHotel isn't empty && nomHotel isn't empty")
                 // If employee is just switching hotels
                 await pool.query(`
                     UPDATE Travaille
@@ -635,7 +613,6 @@ hotelroute.put('/employe/miseajouremploye', async (req, res) => {
                 `, [nomHotel, nas]);
 
             } else if (ancienNomHotel && !nomHotel) {
-                console.log("ancienNomHotel isn't empty && nomHotel is empty")
                 // If employee no longer works at a hotel
                 await pool.query(`
                     DELETE FROM Travaille WHERE nas = $1
@@ -655,7 +632,6 @@ hotelroute.put('/employe/miseajouremploye', async (req, res) => {
 hotelroute.post("/employe/nouvelemploye", async (req, res) => {
 
     const { nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse, nomHotel, poste } = req.body;
-    console.log(nas, adresse, prenom, nomFamille, nomUtilisateur, motDePasse, nomHotel, poste);
 
     try {
         // Insert into Utilisateur table
@@ -689,10 +665,8 @@ hotelroute.post("/employe/nouvelemploye", async (req, res) => {
 // Page used: EmployeeManageEmployees.js
 // Delete employee
 hotelroute.delete('/employe/supprimeremploye', async (req, res) => {
-    console.log('/employe/supprimeremploye working');
 
     const { nas } = req.body;
-    console.log(nas);
 
     try {
         await pool.query(`
@@ -713,10 +687,8 @@ hotelroute.delete('/employe/supprimeremploye', async (req, res) => {
 // Page used: EmployeeManageHotels.js
 // Create new hotel
 hotelroute.post("/employe/nouvelhotel", async (req, res) => {
-    console.log("/employe/nouvelhotel working")
 
-    const { nomHotel, nomChaine, classification, adresse, courriel, nombreChambres, nasGestionnaire } = req.body;
-    console.log(nomHotel, nomChaine, classification, adresse, courriel, nombreChambres, nasGestionnaire);
+    const { nomHotel, nomChaine, classification, adresse, courriel, nombreChambres, nasGestionnaire, numerosTelephone } = req.body;
 
     try {
         // Change employee's job
@@ -757,10 +729,19 @@ hotelroute.post("/employe/nouvelhotel", async (req, res) => {
             WHERE nas = $2
         `, [nomHotel, nasGestionnaire]);
 
+        if (numerosTelephone[0] !== null) {
+            for (const numeroTelephone of numerosTelephone) {
+                await pool.query(`
+                    INSERT INTO Hotel_NumeroTelephone (nomHotel, numeroTelephone)
+                    VALUES ($1, $2)
+                `, [nomHotel, numeroTelephone]);
+            }
+        }
+
         res.status(200).send("Hotel creation successful.");
 
     } catch (error) {
-        console.log(error);
+        console.error(error);
     }
 });
 
@@ -768,9 +749,7 @@ hotelroute.post("/employe/nouvelhotel", async (req, res) => {
 // Page used: EmployeeManageHotels.js
 // Edit hotel info
 hotelroute.put('/employe/miseajourhotel', async (req, res) => {
-    console.log('/employe/miseajourhotel working');
-    const { ancienNomHotel, nomHotel, nomChaine, classification, adresse, courriel } = req.body;
-    console.log(ancienNomHotel, nomHotel, nomChaine, classification, adresse, courriel);
+    const { ancienNomHotel, nomHotel, nomChaine, classification, adresse, courriel, numerosTelephone } = req.body;
 
     try {
         // Update Hotel table
@@ -779,6 +758,22 @@ hotelroute.put('/employe/miseajourhotel', async (req, res) => {
             SET nomHotel = $2, nomChaine = $3, classification = $4, adresse = $5, courriel = $6
             WHERE nomHotel = $1
         `, [ancienNomHotel, nomHotel, nomChaine, classification, adresse, courriel]);
+
+        // Delete existing phone numbers associated with the hotel
+        await pool.query(`
+            DELETE FROM Hotel_NumeroTelephone
+            WHERE nomHotel = $1
+        `, [nomHotel]);
+
+        // Insert new phone numbers into Hotel_NumeroTelephone table
+        if (numerosTelephone[0] !== null) {
+            for (const numeroTelephone of numerosTelephone) {
+                await pool.query(`
+                    INSERT INTO Hotel_NumeroTelephone (nomHotel, numeroTelephone)
+                    VALUES ($1, $2)
+                `, [nomHotel, numeroTelephone]);
+            }
+        }
 
         res.status(200).send("Hotel information updated successfully");
     } catch (error) {
@@ -790,11 +785,8 @@ hotelroute.put('/employe/miseajourhotel', async (req, res) => {
 // Page used: EmployeeManageHotels.js
 // Delete hotel from db
 hotelroute.delete('/employe/supprimerhotel', async (req, res) => {
-    console.log('/employe/supprimerhotel working');
-    console.log(req.body);
 
     const { nomHotel, nasGestionnaire } = req.body;
-    console.log(nomHotel, nasGestionnaire);
 
     try {
         await pool.query(`
@@ -843,9 +835,7 @@ hotelroute.get('/employe/touteschambres', async (req, res) => {
 // Page used: EmployeeManageRooms.js
 // Update room
 hotelroute.put('/employe/miseajourchambre', async (req, res) => {
-    console.log('/employe/miseajourchambre working');
     const { numero, nomHotel, prix, capacite, vue, peutEtreEtendue, commodites, problemes } = req.body;
-    console.log(numero, nomHotel, prix, capacite, vue, peutEtreEtendue, commodites, problemes);
 
     try {
         // Update Chambre table
@@ -862,11 +852,13 @@ hotelroute.put('/employe/miseajourchambre', async (req, res) => {
         `, [numero, nomHotel]);
 
         // Insert new records into ChambreProbleme table for the given room
-        for (const probleme of problemes) {
-            await pool.query(`
-                INSERT INTO ChambreProbleme (numero, nomHotel, probleme)
-                VALUES ($1, $2, $3)
-            `, [numero, nomHotel, probleme]);
+        if (problemes[0] !== null) {
+            for (const probleme of problemes) {
+                await pool.query(`
+                    INSERT INTO ChambreProbleme (numero, nomHotel, probleme)
+                    VALUES ($1, $2, $3)
+                `, [numero, nomHotel, probleme]);
+            }
         }
 
         // Delete existing records from ChambreCommodite table for the given room
@@ -876,11 +868,13 @@ hotelroute.put('/employe/miseajourchambre', async (req, res) => {
         `, [numero, nomHotel]);
 
         // Insert new records into ChambreCommodite table for the given room
-        for (const commodite of commodites) {
-            await pool.query(`
-                INSERT INTO ChambreCommodite (numero, nomHotel, commodite)
-                VALUES ($1, $2, $3)
-            `, [numero, nomHotel, commodite]);
+        if (commodites[0] !== null) {
+            for (const commodite of commodites) {
+                await pool.query(`
+                    INSERT INTO ChambreCommodite (numero, nomHotel, commodite)
+                    VALUES ($1, $2, $3)
+                `, [numero, nomHotel, commodite]);
+            }
         }
 
         res.status(200).send("Room information updated successfully");
@@ -893,12 +887,8 @@ hotelroute.put('/employe/miseajourchambre', async (req, res) => {
 // Page used: EmployeeManageRooms.js
 // Delete room from db
 hotelroute.delete('/employe/supprimerchambre', async (req, res) => {
-    console.log('/employe/supprimerchambre working');
-    console.log(req.body);
 
     const { numero, nomHotel } = req.body;
-    console.log(numero, nomHotel);
-
     try {
         await pool.query(`
             DELETE FROM Chambre WHERE numero = $1 AND nomHotel = $2
@@ -922,7 +912,6 @@ hotelroute.get('/employe/numerosdhotel', async (req, res) => {
             FROM Chambre WHERE nomHotel = $1
         `, [nomHotel]);
 
-        console.log(roomNumbers.rows);
         res.json(roomNumbers.rows);
     } catch (error) {
         console.error(error);
@@ -932,11 +921,9 @@ hotelroute.get('/employe/numerosdhotel', async (req, res) => {
 
 // Page used: EmployeeManageRooms.js
 // Create new room
-hotelroute.post("/employe/nouvelchambre", async (req, res) => {
-    console.log("/employe/nouvelchambre working")
+hotelroute.post("/employe/nouvellechambre", async (req, res) => {
 
     const { numero, nomHotel, prix, capacite, vue, peutEtreEtendue, commodites, problemes } = req.body;
-    console.log(numero, nomHotel, prix, capacite, vue, peutEtreEtendue, commodites, problemes);
 
     try {
         // Insert into Chambre table
@@ -974,5 +961,143 @@ hotelroute.post("/employe/nouvelchambre", async (req, res) => {
         res.status(500).json({ error: "Error creating new client." });
     }
 });
+
+// Page used: EmployeeManageChains.js
+// Get all chains
+hotelroute.get('/employe/touteschaines', async (req, res) => {
+
+    try {
+        const chains = await pool.query(`
+            SELECT chaine.*, 
+                    array_agg(DISTINCT chainecourriel.courriel) AS emails, 
+                    array_agg(DISTINCT chainetelephoone.numeroTelephone) AS telephones
+            FROM ChaineHoteliere chaine
+            LEFT JOIN ChaineHoteliere_Courriel chainecourriel 
+                ON chaine.nomChaine = chainecourriel.nomChaine
+            LEFT JOIN ChaineHoteliere_NumeroTelephone chainetelephoone 
+                ON chaine.nomChaine = chainetelephoone.nomChaine
+            GROUP BY chaine.nomChaine
+        `);
+
+        res.json(chains.rows);
+    } catch (error) {
+        console.error(error);
+    }
+});
+
+
+// Page used: EmployeeManageChains.js
+// Update chain
+hotelroute.put('/employe/miseajourchaine', async (req, res) => {
+    const { ancienNomChaine, nomChaine, adresseBureauxCentraux, courriels, telephones } = req.body;
+
+    try {
+        // Delete existing records from ChaineHoteliere_Courriel table
+        await pool.query(`
+            DELETE FROM ChaineHoteliere_Courriel
+            WHERE nomChaine = $1
+        `, [ancienNomChaine]);
+
+        // Insert new records into ChaineHoteliere_Courriel table for the given chain
+        if (courriels[0] !== null) {
+            for (const courriel of courriels) {
+                await pool.query(`
+                    INSERT INTO ChaineHoteliere_Courriel (nomChaine, courriel)
+                    VALUES ($1, $2)
+                `, [ancienNomChaine, courriel]);
+            }
+        }
+
+        // Delete existing records from ChaineHoteliere_Courriel table
+        await pool.query(`
+            DELETE FROM ChaineHoteliere_NumeroTelephone
+            WHERE nomChaine = $1
+        `, [ancienNomChaine]);
+
+        // Insert new records into ChaineHoteliere_Courriel table for the given chain
+        if (telephones[0] !== null) {
+            for (const telephone of telephones) {
+                await pool.query(`
+                    INSERT INTO ChaineHoteliere_NumeroTelephone (nomChaine, numeroTelephone)
+                    VALUES ($1, $2)
+                `, [ancienNomChaine, telephone]);
+            }
+        }
+
+        // Update ChaineHoteliere table
+        await pool.query(`
+            UPDATE ChaineHoteliere
+            SET nomChaine = $2, adresseBureauxCentraux = $3
+            WHERE nomChaine = $1
+        `, [ancienNomChaine, nomChaine, adresseBureauxCentraux]);
+
+        res.status(200).send("Room information updated successfully");
+    } catch (error) {
+        console.error(error);
+    }
+});
+
+
+// Page used: EmployeeManageChains.js
+// Delete chain from db
+hotelroute.delete('/employe/supprimerchaine', async (req, res) => {
+
+    const { nomChaine } = req.body;
+
+    try {
+        await pool.query(`
+            DELETE FROM ChaineHoteliere WHERE nomChaine = $1
+        `, [nomChaine]);
+
+        res.status(200).send("Deletion of chain successful");
+    } catch (error) {
+        console.error(error);
+    }
+});
+
+
+// Page used: EmployeeManageChains.js
+// Create new chain
+hotelroute.post("/employe/nouvellechaine", async (req, res) => {
+
+    const { nomChaine, nombreHotels, adresseBureauxCentraux, courriels, telephones } = req.body;
+
+    try {
+        // Insert into ChaineHoteliere table
+        await pool.query(`
+            INSERT INTO ChaineHoteliere (nomChaine, nombreHotels, adresseBureauxCentraux)
+            VALUES ($1, $2, $3)
+        `, [nomChaine, nombreHotels, adresseBureauxCentraux]);
+
+        if (courriels[0] !== null) {
+            // Insert into ChaineHoteliere_Courriel table
+            for (const courriel of courriels) {
+                await pool.query(`
+                    INSERT INTO ChaineHoteliere_Courriel (nomChaine, courriel)
+                    VALUES ($1, $2)
+                    `, [nomChaine, courriel]
+                );
+            }
+        }
+
+        if (telephones[0] !== null) {
+            // Insert into ChambreProblemes table
+            for (const telephone of telephones) {
+                await pool.query(`
+                    INSERT INTO ChaineHoteliere_NumeroTelephone (nomChaine, numeroTelephone)
+                    VALUES ($1, $2)
+                    `, [nomChaine, telephone]
+                );
+            }
+        }
+
+        res.status(200).json({ message: "New chain created successfully." });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Error creating new chain." });
+    }
+});
+
 
 export { hotelroute };

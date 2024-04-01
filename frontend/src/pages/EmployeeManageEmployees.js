@@ -50,7 +50,6 @@ export function EmployeeManageEmployees({ userNas }) {
     async function getEmployees() {
         try {
             const response = await axios.get('/employe/tousemployes', {});
-            console.log(response.data)
             setEmployees(response.data);
         } catch (error) {
             console.error(error);
@@ -61,7 +60,6 @@ export function EmployeeManageEmployees({ userNas }) {
     async function getExistingNas() {
         try {
             const response = await axios.get('/employe/tousnas');
-            console.log(response.data)
             const existingNasValues = response.data.map(item => item.nas);
             setExistingNas(existingNasValues);
         } catch (error) {
@@ -93,17 +91,6 @@ export function EmployeeManageEmployees({ userNas }) {
     }
 
     async function updateEmployee() {
-        console.log(
-            selectedEmployee.nas, 
-            selectedEmployee.prenom, 
-            selectedEmployee.nomfamille, 
-            selectedEmployee.adresse,
-            selectedEmployee.nomutilisateur,
-            selectedEmployee.motdepasse,
-            selectedEmployee.originalHotel,
-            selectedEmployee.nomhotel,
-            selectedEmployee.poste
-        )
 
         if (selectedEmployee.nomutilisateur !== selectedEmployee.originalUsername && existingUsernames.includes(selectedEmployee.nomutilisateur)) {
             setSnackbarSeverity('error');
@@ -160,7 +147,6 @@ export function EmployeeManageEmployees({ userNas }) {
     }
 
     async function createEmployee() {
-        console.log(newEmployee)
         if (!newEmployee.nas || !newEmployee.prenom || !newEmployee.nomfamille || !newEmployee.adresse ||
             !newEmployee.nomutilisateur || !newEmployee.motdepasse || !newEmployee.poste) {
             setSnackbarSeverity('error');
@@ -191,7 +177,6 @@ export function EmployeeManageEmployees({ userNas }) {
                     poste: newEmployee.poste
                 });
 
-                console.log(newUser.data);
                 setNewEmployee({});
                 setSnackbarSeverity('success');
                 setSnackbarMessage("Employé créé avec succès.");

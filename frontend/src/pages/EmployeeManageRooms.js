@@ -24,13 +24,12 @@ export function EmployeeManageRooms({ userNas }) {
     const [EditDialogOpen, setEditDialogOpen] = useState(false);
     const [CreationDialogOpen, setCreationDialogOpen] = useState(false);
     const [selectedRoom, setSelectedRoom] = useState({ commodities: [], problems: [] });
-    const [newRoom, setNewRoom] = useState({ 
+    const [newRoom, setNewRoom] = useState({
         peutetreetendue: false, commodities: [null], problems: [null], vue: 'MONTAGNE'
     });
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [snackbarSeverity, setSnackbarSeverity] = useState('success');
     const [snackbarMessage, setSnackbarMessage] = useState('');
-    const [existingHotelRoomNums, setExistingHotelRoomNums] = useState([]);
     const [hotels, setHotels] = useState([]);
 
     useEffect(() => {
@@ -60,7 +59,6 @@ export function EmployeeManageRooms({ userNas }) {
     }
 
     async function getExistingHotelRoomNumbers() {
-        console.log(newRoom.nomhotel)
         try {
             const response = await axios.get('/employe/numerosdhotel', {
                 params: {
@@ -77,11 +75,10 @@ export function EmployeeManageRooms({ userNas }) {
         }
     }
 
-    // Get all chains
+    // Get all hotel names
     async function getHotelNames() {
         try {
             const response = await axios.get('/employe/toushotels', {});
-            console.log(response.data)
             setHotels(response.data);
         } catch (error) {
             console.error(error);
@@ -110,9 +107,9 @@ export function EmployeeManageRooms({ userNas }) {
                     commodites: selectedRoom.commodities,
                     problemes: selectedRoom.problems
                 });
-    
+
                 getRooms();
-    
+
                 setSnackbarSeverity('success');
                 setSnackbarMessage("Mise à jour réussie de la chambre.");
                 setSnackbarOpen(true)
@@ -149,12 +146,9 @@ export function EmployeeManageRooms({ userNas }) {
     }
 
     async function createRoom() {
-        console.log(newRoom)
 
         const existingHotelRoomNumbers = await getExistingHotelRoomNumbers();
         const roomNumbers = existingHotelRoomNumbers.map(room => room.numero);
-        console.log(roomNumbers);
-        console.log(roomNumbers.includes(parseInt(newRoom.numero)))
 
         if (!newRoom.numero || !newRoom.nomhotel || !newRoom.prix || !newRoom.capacite ||
             !newRoom.vue) {
@@ -162,13 +156,12 @@ export function EmployeeManageRooms({ userNas }) {
             setSnackbarMessage("Veuillez remplir tous les champs.");
             setSnackbarOpen(true);
         } else if (roomNumbers.includes(parseInt(newRoom.numero))) {
-            console.log("roomNumbers.includes(parseInt(newRoom.numero))")
             setSnackbarSeverity('error');
             setSnackbarMessage("Le numéro de chambre fourni existe déjà.");
             setSnackbarOpen(true);
         } else {
             try {
-                const hotel = await axios.post('/employe/nouvelchambre', {
+                await axios.post('/employe/nouvellechambre', {
                     numero: newRoom.numero,
                     nomHotel: newRoom.nomhotel,
                     prix: newRoom.prix,
@@ -287,52 +280,52 @@ export function EmployeeManageRooms({ userNas }) {
     };
 
     // New room commodities
-const handleNewCommodityChange = (value, index) => {
-    const updatedCommodities = [...newRoom.commodities];
-    updatedCommodities[index] = value;
-    setNewRoom((prevRoom) => ({
-        ...prevRoom,
-        commodities: updatedCommodities,
-    }));
-};
+    const handleNewCommodityChange = (value, index) => {
+        const updatedCommodities = [...newRoom.commodities];
+        updatedCommodities[index] = value;
+        setNewRoom((prevRoom) => ({
+            ...prevRoom,
+            commodities: updatedCommodities,
+        }));
+    };
 
-const handleAddNewCommodity = () => {
-    setNewRoom((prevRoom) => ({
-        ...prevRoom,
-        commodities: [...prevRoom.commodities, ""],
-    }));
-};
+    const handleAddNewCommodity = () => {
+        setNewRoom((prevRoom) => ({
+            ...prevRoom,
+            commodities: [...prevRoom.commodities, ""],
+        }));
+    };
 
-const handleDeleteNewCommodity = (index) => {
-    setNewRoom((prevRoom) => ({
-        ...prevRoom,
-        commodities: prevRoom.commodities.filter((_, i) => i !== index),
-    }));
-};
+    const handleDeleteNewCommodity = (index) => {
+        setNewRoom((prevRoom) => ({
+            ...prevRoom,
+            commodities: prevRoom.commodities.filter((_, i) => i !== index),
+        }));
+    };
 
-// New room problems
-const handleNewProblemChange = (value, index) => {
-    const updatedProblems = [...newRoom.problems];
-    updatedProblems[index] = value;
-    setNewRoom((prevRoom) => ({
-        ...prevRoom,
-        problems: updatedProblems,
-    }));
-};
+    // New room problems
+    const handleNewProblemChange = (value, index) => {
+        const updatedProblems = [...newRoom.problems];
+        updatedProblems[index] = value;
+        setNewRoom((prevRoom) => ({
+            ...prevRoom,
+            problems: updatedProblems,
+        }));
+    };
 
-const handleAddNewProblem = () => {
-    setNewRoom((prevRoom) => ({
-        ...prevRoom,
-        problems: [...prevRoom.problems, ""],
-    }));
-};
+    const handleAddNewProblem = () => {
+        setNewRoom((prevRoom) => ({
+            ...prevRoom,
+            problems: [...prevRoom.problems, ""],
+        }));
+    };
 
-const handleDeleteNewProblem = (index) => {
-    setNewRoom((prevRoom) => ({
-        ...prevRoom,
-        problems: prevRoom.problems.filter((_, i) => i !== index),
-    }));
-};
+    const handleDeleteNewProblem = (index) => {
+        setNewRoom((prevRoom) => ({
+            ...prevRoom,
+            problems: prevRoom.problems.filter((_, i) => i !== index),
+        }));
+    };
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -507,14 +500,14 @@ const handleDeleteNewProblem = (index) => {
                                     sx={{ width: '40rem', marginBottom: '0.5rem' }}
                                     onChange={(e) => handleCommodityChange(e.target.value, index)}
                                 />
-                                <IconButton 
+                                <IconButton
                                     onClick={() => handleDeleteCommodity(index)}
                                 >
                                     <CloseIcon />
                                 </IconButton>
                             </div>
                         ))}
-                        <Button 
+                        <Button
                             onClick={handleAddCommodity}
                             variant="outlined"
                             sx={{ marginBottom: '1rem' }}
@@ -536,14 +529,14 @@ const handleDeleteNewProblem = (index) => {
                                     sx={{ width: '40rem', marginBottom: '0.5rem' }}
                                     onChange={(e) => handleProblemChange(e.target.value, index)}
                                 />
-                                <IconButton 
+                                <IconButton
                                     onClick={() => handleDeleteProblem(index)}
                                 >
                                     <CloseIcon />
                                 </IconButton>
                             </div>
                         ))}
-                        <Button 
+                        <Button
                             onClick={handleAddProblem}
                             variant="outlined"
                             sx={{ marginBottom: '1rem' }}
@@ -676,14 +669,14 @@ const handleDeleteNewProblem = (index) => {
                                     sx={{ width: '40rem', marginBottom: '0.5rem' }}
                                     onChange={(e) => handleNewCommodityChange(e.target.value, index)}
                                 />
-                                <IconButton 
+                                <IconButton
                                     onClick={() => handleDeleteNewCommodity(index)}
                                 >
                                     <CloseIcon />
                                 </IconButton>
                             </div>
                         ))}
-                        <Button 
+                        <Button
                             onClick={handleAddNewCommodity}
                             variant="outlined"
                             sx={{ marginBottom: '1rem' }}
@@ -705,14 +698,14 @@ const handleDeleteNewProblem = (index) => {
                                     sx={{ width: '40rem', marginBottom: '0.5rem' }}
                                     onChange={(e) => handleNewProblemChange(e.target.value, index)}
                                 />
-                                <IconButton 
+                                <IconButton
                                     onClick={() => handleDeleteNewProblem(index)}
                                 >
                                     <CloseIcon />
                                 </IconButton>
                             </div>
                         ))}
-                        <Button 
+                        <Button
                             onClick={handleAddNewProblem}
                             variant="outlined"
                             sx={{ marginBottom: '1rem' }}

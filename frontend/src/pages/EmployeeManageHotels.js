@@ -14,13 +14,14 @@ import DialogContent from '@mui/material/DialogContent';
 import TextField from '@mui/material/TextField';
 import Snackbar from '@mui/material/Snackbar';
 import Alert from '@mui/material/Alert';
+import CloseIcon from '@mui/icons-material/Close';
 
 export function EmployeeManageHotels({ userNas }) {
     const [hotels, setHotels] = useState([]);
     const [EditDialogOpen, setEditDialogOpen] = useState(false);
     const [CreationDialogOpen, setCreationDialogOpen] = useState(false);
-    const [selectedHotel, setSelectedHotel] = useState({});
-    const [newHotel, setNewHotel] = useState({ nombrechambres: 0, nasgestionnaire: '', nomchaine: '' });
+    const [selectedHotel, setSelectedHotel] = useState({ numerostelephone: [] });
+    const [newHotel, setNewHotel] = useState({ nombrechambres: 0, nasgestionnaire: '', nomchaine: '', numerostelephone: [null] });
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [snackbarSeverity, setSnackbarSeverity] = useState('success');
     const [snackbarMessage, setSnackbarMessage] = useState('');
@@ -86,7 +87,6 @@ export function EmployeeManageHotels({ userNas }) {
     async function getChains() {
         try {
             const response = await axios.get('/chaines', {});
-            console.log(response.data)
             setChains(response.data);
         } catch (error) {
             console.error(error);
@@ -103,6 +103,10 @@ export function EmployeeManageHotels({ userNas }) {
             setSnackbarSeverity('error');
             setSnackbarMessage("Ce courriel est déjà pris.");
             setSnackbarOpen(true);
+        } else if (!validateTelephones()) { 
+            setSnackbarSeverity('error');
+            setSnackbarMessage("Veuillez remplir tous les champs de téléphones.");
+            setSnackbarOpen(true);
         } else {
             try {
                 await axios.put('/employe/miseajourhotel', {
@@ -111,7 +115,8 @@ export function EmployeeManageHotels({ userNas }) {
                     nomChaine: selectedHotel.nomchaine,
                     classification: selectedHotel.classification,
                     adresse: selectedHotel.adresse,
-                    courriel: selectedHotel.courriel
+                    courriel: selectedHotel.courriel,
+                    numerosTelephone: selectedHotel.numerostelephone
                 });
 
                 getHotels();
@@ -139,6 +144,7 @@ export function EmployeeManageHotels({ userNas }) {
             });
 
             getHotels();
+            getNonManagerEmployees();
             setSnackbarSeverity('success');
             setSnackbarMessage("Hôtel supprimé avec succès.");
             setSnackbarOpen(true)
@@ -152,7 +158,6 @@ export function EmployeeManageHotels({ userNas }) {
     }
 
     async function createHotel() {
-        console.log(newHotel)
         if (!newHotel.nomhotel || !newHotel.nomchaine || !newHotel.classification || !newHotel.adresse ||
             !newHotel.courriel || newHotel.nombrechambres !== 0 || !newHotel.nasgestionnaire) {
             setSnackbarSeverity('error');
@@ -166,24 +171,35 @@ export function EmployeeManageHotels({ userNas }) {
             setSnackbarSeverity('error');
             setSnackbarMessage("Le courriel fourni existe déjà.");
             setSnackbarOpen(true);
+        } else if (!validateNewTelephones()) {
+            setSnackbarSeverity('error');
+            setSnackbarMessage("Veuillez remplir tous les champs de téléphones.");
+            setSnackbarOpen(true);
         } else {
             try {
-                const hotel = await axios.post('/employe/nouvelhotel', {
+                await axios.post('/employe/nouvelhotel', {
                     nomHotel: newHotel.nomhotel,
                     nomChaine: newHotel.nomchaine,
                     classification: newHotel.classification,
                     adresse: newHotel.adresse,
                     courriel: newHotel.courriel,
                     nombreChambres: 0,
-                    nasGestionnaire: newHotel.nasgestionnaire
+                    nasGestionnaire: newHotel.nasgestionnaire, 
+                    numerosTelephone: newHotel.numerostelephone
                 });
 
-                console.log(hotel.data);
-                setNewHotel({});
+                setNewHotel({ 
+                    nomHotel: "",
+                    nombrechambres: 0, 
+                    nasgestionnaire: '', 
+                    nomchaine: '', 
+                    numerostelephone: [null] 
+                });
                 setSnackbarSeverity('success');
                 setSnackbarMessage("Hôtel créé avec succès.");
                 setSnackbarOpen(true)
                 setCreationDialogOpen(false);
+                getNonManagerEmployees();
                 getHotels();
             } catch (error) {
                 console.error(error);
@@ -221,6 +237,70 @@ export function EmployeeManageHotels({ userNas }) {
         }
 
         setSnackbarOpen(false);
+    };
+
+    // Telephones
+    const handleTelephoneChange = (value, index) => {
+        const updatedTelephones = [...selectedHotel.numerostelephone];
+        updatedTelephones[index] = value;
+        setSelectedHotel((prevHotel) => ({
+            ...prevHotel,
+            numerostelephone: updatedTelephones,
+        }));
+    };
+
+    const handleAddTelephone = () => {
+        setSelectedHotel((prevHotel) => ({
+            ...prevHotel,
+            numerostelephone: [...prevHotel.numerostelephone, ""],
+        }));
+    };
+
+    const handleDeleteTelephone = (index) => {
+        setSelectedHotel((prevHotel) => ({
+            ...prevHotel,
+            numerostelephone: prevHotel.numerostelephone.filter((_, i) => i !== index),
+        }));
+    };
+
+    const validateTelephones = () => {
+        if (!selectedHotel.numerostelephone || selectedHotel.numerostelephone[0] === null) {
+            return false;
+        }
+
+        return selectedHotel.numerostelephone.every(telephone => telephone.trim() !== '');
+    };
+
+    // New Telephones
+    const handleNewTelephoneChange = (value, index) => {
+        const updatedTelephones = [...newHotel.numerostelephone];
+        updatedTelephones[index] = value;
+        setNewHotel((prevHotel) => ({
+            ...prevHotel,
+            numerostelephone: updatedTelephones,
+        }));
+    };
+
+    const handleAddNewTelephone = () => {
+        setNewHotel((prevHotel) => ({
+            ...prevHotel,
+            numerostelephone: [...prevHotel.numerostelephone, ""],
+        }));
+    };
+
+    const handleDeleteNewTelephone = (index) => {
+        setNewHotel((prevHotel) => ({
+            ...prevHotel,
+            numerostelephone: prevHotel.numerostelephone.filter((_, i) => i !== index),
+        }));
+    };
+
+    const validateNewTelephones = () => {
+        if (!newHotel.numerostelephone || newHotel.numerostelephone[0] === null) {
+            return false;
+        }
+
+        return newHotel.numerostelephone.every(telephone => telephone.trim() !== '');
     };
 
     return (
@@ -385,6 +465,35 @@ export function EmployeeManageHotels({ userNas }) {
                             onChange={(e) => setSelectedHotel({ ...selectedHotel, nasgestionnaire: e.target.value })}
                         />
                     </div>
+                    <div>
+                        {/* Display existing telephones */}
+                        <Typography sx={{ margin: '1rem 0 0.5rem 0' }}>
+                            Numéros Téléphones
+                        </Typography>
+                        {selectedHotel.numerostelephone.map((telephone, index) => (
+                            <div>
+                                <TextField
+                                    key={index}
+                                    variant="outlined"
+                                    value={telephone}
+                                    sx={{ width: '40rem', marginBottom: '0.5rem' }}
+                                    onChange={(e) => handleTelephoneChange(e.target.value, index)}
+                                />
+                                <IconButton 
+                                    onClick={() => handleDeleteTelephone(index)}
+                                >
+                                    <CloseIcon />
+                                </IconButton>
+                            </div>
+                        ))}
+                        <Button 
+                            onClick={handleAddTelephone}
+                            variant="outlined"
+                            sx={{ marginBottom: '1rem' }}
+                        >
+                            Ajouter téléphone
+                        </Button>
+                    </div>
                     <Typography>
                         Le nombre de chambres ne peut pas être modifié manuellement, seulement 
                         en ajoutant ou supprimant des chambres à l'hôtel.
@@ -503,10 +612,39 @@ export function EmployeeManageHotels({ userNas }) {
                             {nonManagerEmployees
                                 .map((option) => (
                                     <option key={option.nas} value={option.nas}>
-                                        {option.nas} - {option.prenom} {option.nomfamille} ({option.poste}, {option.nomhotel})
+                                        {option.nas} - {option.prenom} {option.nomfamille} ({option.poste}, {option.nomhotel ? option.nomhotel : "AUCUN"})
                                     </option>
                                 ))}
                         </TextField>
+                    </div>
+                    <div>
+                        {/* Display telephones */}
+                        <Typography sx={{ margin: '1rem 0 0.5rem 0' }}>
+                            Numéros Téléphones
+                        </Typography>
+                        {newHotel.numerostelephone.map((telephone, index) => (
+                            <div>
+                                <TextField
+                                    key={index}
+                                    variant="outlined"
+                                    value={telephone}
+                                    sx={{ width: '40rem', marginBottom: '0.5rem' }}
+                                    onChange={(e) => handleNewTelephoneChange(e.target.value, index)}
+                                />
+                                <IconButton 
+                                    onClick={() => handleDeleteNewTelephone(index)}
+                                >
+                                    <CloseIcon />
+                                </IconButton>
+                            </div>
+                        ))}
+                        <Button 
+                            onClick={handleAddNewTelephone}
+                            variant="outlined"
+                            sx={{ marginBottom: '1rem' }}
+                        >
+                            Ajouter téléphone
+                        </Button>
                     </div>
                     <Typography>
                         Le nombre de chambres ne peut pas être modifié manuellement, seulement 
