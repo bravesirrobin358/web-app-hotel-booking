@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import TextField from '@mui/material/TextField';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -21,8 +22,6 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import dayjs from 'dayjs';
 
 axios.defaults.baseURL = 'http://localhost:8080';
-
-const capacities = [{ value: null, label: '' }, { value: 1, label: '1' }, { value: 2, label: '2' }, { value: 3, label: '3' }, { value: 4, label: '4' }];
 
 export function Chambres() {
     const [startDate, setStartDate] = useState(dayjs());
@@ -70,6 +69,7 @@ export function Chambres() {
         getAllRooms();
     }, [startDate, endDate, capacity, maxPrice, vue, minHotelRating, chain, hotelRoomNum]);
 
+    // Request to get room info
     async function getAllRooms() {
         try {
             const response = await axios.get('/chambres', {
@@ -90,6 +90,7 @@ export function Chambres() {
         }
     }
 
+    // Get hotel chains
     async function getAllChains() {
         try {
             const response = await axios.get('/chaines');
@@ -241,11 +242,11 @@ export function Chambres() {
                                 Vue: {room.vue}
                             </Typography>
                             <Typography color="text.secondary">
-                                {room.peutetreetendue ? "✓ Peut être étendue" : "☓ Ne peut pas être étendue"}
+                                Peut être étendue: {room.peutetreetendue ? "OUI" : "NON"}
                             </Typography>
                         </CardContent>
                         <CardActions className="room-card-button">
-                            <Button href={`/hotels/${room.nomhotel}/chambres/${room.numero}`} className="room-card-link">
+                            <Button component={Link} to={`/hotels/${room.nomhotel}/chambres/${room.numero}`} className="room-card-link">
                                 RÉSERVER
                             </Button>
                         </CardActions>

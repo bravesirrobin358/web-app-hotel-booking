@@ -66,6 +66,7 @@ declare global {
     courriel VARCHAR(255) NOT NULL UNIQUE,
     PRIMARY KEY (courriel),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
+    ON UPDATE CASCADE
     ON DELETE CASCADE
     )
     `);
@@ -78,6 +79,7 @@ declare global {
     numeroTelephone BIGINT NOT NULL UNIQUE,
     PRIMARY KEY (numeroTelephone),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
+    ON UPDATE CASCADE
     ON DELETE CASCADE
     )
     `);
@@ -133,6 +135,7 @@ declare global {
     nasGestionnaire NUMERIC(9,0) NOT NULL,
     PRIMARY KEY (nomHotel),
     FOREIGN KEY (nomChaine) REFERENCES ChaineHoteliere (nomChaine)
+    ON UPDATE CASCADE
     ON DELETE CASCADE,
     FOREIGN KEY (nasGestionnaire) REFERENCES Employe (nas)
     ON DELETE SET NULL
@@ -147,6 +150,7 @@ declare global {
     nas NUMERIC(9,0),
     PRIMARY KEY (nas),
     FOREIGN KEY (nomHotel) REFERENCES Hotel (nomHotel)
+    ON UPDATE CASCADE
     ON DELETE CASCADE,
     FOREIGN KEY (nas) REFERENCES Employe (nas)
     ON DELETE CASCADE
@@ -161,6 +165,7 @@ declare global {
     numeroTelephone BIGINT NOT NULL UNIQUE,
     PRIMARY KEY (numeroTelephone),
     FOREIGN KEY (nomHotel) REFERENCES Hotel (nomHotel)
+    ON UPDATE CASCADE
     ON DELETE CASCADE
     )
     `);
@@ -177,6 +182,7 @@ declare global {
     vue VARCHAR(255) NOT NULL CHECK(vue IN ('MONTAGNE', 'MER', 'AUCUN')),
     PRIMARY KEY (numero, nomHotel),
     FOREIGN KEY (nomHotel) REFERENCES Hotel (nomHotel)
+    ON UPDATE CASCADE
     ON DELETE CASCADE
     )
     `);
@@ -190,6 +196,7 @@ declare global {
     probleme VARCHAR(255) NOT NULL,
     PRIMARY KEY (numero, nomHotel, probleme),
     FOREIGN KEY (numero, nomHotel) REFERENCES Chambre (numero, nomHotel)
+    ON UPDATE CASCADE
     ON DELETE CASCADE
     )
     `);
@@ -203,6 +210,7 @@ declare global {
     commodite VARCHAR(255) NOT NULL,
     PRIMARY KEY (numero, nomHotel, commodite),
     FOREIGN KEY (numero, nomHotel) REFERENCES Chambre (numero, nomHotel)
+    ON UPDATE CASCADE
     ON DELETE CASCADE
     )
     `);
@@ -211,19 +219,21 @@ declare global {
     await pool.query(`
     CREATE TABLE IF NOT EXISTS Location 
     (
+    id VARCHAR(255) NOT NULL,
     dateDebut Date NOT NULL,
     dateFin Date NOT NULL,
     dateReserve Date,
-    nasClient NUMERIC(9,0) NOT NULL,
-    numero INTEGER NOT NULL,
-    nomHotel VARCHAR(255) NOT NULL,
+    nasClient NUMERIC(9,0),
+    numero INTEGER,
+    nomHotel VARCHAR(255),
     nasEmploye NUMERIC(9,0),
     estEnregistre BOOL,
-    PRIMARY KEY (dateDebut, numero, nomHotel),
+    PRIMARY KEY (id),
     FOREIGN KEY (numero, nomHotel) REFERENCES Chambre (numero, nomHotel)
-    ON DELETE CASCADE,
+    ON UPDATE CASCADE
+    ON DELETE SET NULL,
     FOREIGN KEY (nasClient) REFERENCES Client (nas)
-    ON DELETE CASCADE,
+    ON DELETE SET NULL,
     FOREIGN KEY (nasEmploye) REFERENCES Employe (nas)
     ON DELETE SET NULL
     )
@@ -232,43 +242,14 @@ declare global {
     // CREATE TRIGGERS
     const triggerCreate = fs.readFileSync(path.join(__dirname, './sql/declencheurs.sql')).toString();
     await pool.query(triggerCreate);
+    
     // DATA INSERTION
     const dataInsertion = fs.readFileSync(path.join(__dirname, './sql/datainsertion.sql')).toString();
     await pool.query(dataInsertion);
 })();
 
-app.post("/login", async (req, res) => {
-    const username = req.query.username;
-    const password = req.query.password;
-    const { rows } = await pool.query(
-        "SELECT * from Utilisateur WHERE nomUtilisateur = $1 AND motDePasse = $2",
-        [username, password], 
-    );
-
-    // User + password combo not found
-    if (rows.length === 0) {
-        return res.json({ message: "Invalid username or password." });
-    }
-
-    // Check which role this user is
-    const { nas } = rows[0].nas;
-    const employeQuery = await pool.query("SELECT * FROM Employe WHERE nas = $1", nas);
-    const clientQuery = await pool.query("SELECT * FROM Client WHERE nas = $1", nas);
-
-    if (employeQuery.rows.length > 0) {
-        // User is employee
-        res.json({ role: "employee" })
-    } else if (clientQuery.rows.length > 0) {
-        // User is client
-        res.json({ role: "client" })
-    } else {
-        return res.json({ message: "User not found in employees or clients." });
-    }
-
-    res.json({ message: "Login successful" })
-});
-
 app.use(cors());
+app.use(express.json());
 
 // Routes
 app.use("/", hotelroute);
