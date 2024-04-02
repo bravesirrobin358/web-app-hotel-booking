@@ -246,6 +246,10 @@ declare global {
     // DATA INSERTION
     const dataInsertion = fs.readFileSync(path.join(__dirname, './sql/datainsertion.sql')).toString();
     await pool.query(dataInsertion);
+
+    // CREATE INDEX
+    const indexCreate = fs.readFileSync(path.join(__dirname, './sql/index.sql')).toString();
+    await pool.query(indexCreate);
 })();
 
 app.use(cors());
