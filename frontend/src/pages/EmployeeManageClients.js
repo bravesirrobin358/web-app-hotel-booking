@@ -131,10 +131,7 @@ export function EmployeeManageClients({ userNas }) {
             setSnackbarOpen(true);
         } else {
             try {
-                const newUser = await axios.post({
-                    method: 'post',
-                    url: '/employe/nouveauclient',
-                    data: {
+                await axios.post('/employe/nouveauclient', {
                         nas: newClient.nas,
                         adresse: newClient.adresse,
                         prenom: newClient.prenom,
@@ -143,7 +140,7 @@ export function EmployeeManageClients({ userNas }) {
                         motDePasse: newClient.motdepasse,
                         dateEnregistrement: newClient.dateenregistrement.format('YYYY-MM-DD')
                     }
-                });
+                );
 
                 getClients();
                 setSnackbarSeverity('success');
