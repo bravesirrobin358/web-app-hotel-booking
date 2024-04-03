@@ -193,9 +193,7 @@ export function Chambre({ userNas }) {
     async function reserveRoom(userNas) {
 
         if (startDate.isAfter(endDate)) {
-            setSnackbarSeverity('error');
-            setSnackbarMessage('La date de début ne peut pas être après la date de fin.');
-            setSnackbarOpen(true);
+            throw new Error("La date de début ne peut pas être après la date de fin.");
         } else {
             try {
                 const reservationId = uuidv4();
