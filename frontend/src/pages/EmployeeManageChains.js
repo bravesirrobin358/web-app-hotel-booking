@@ -375,7 +375,7 @@ export function EmployeeManageChains({ userNas }) {
                             onChange={(e) => setSelectedChain({ ...selectedChain, nomchaine: e.target.value })}
                         />
                         <TextField
-                            label="Nombre de chambres"
+                            label="Nombre d'hôtels"
                             variant="outlined"
                             value={selectedChain.nombrehotels}
                             disabled
@@ -502,7 +502,7 @@ export function EmployeeManageChains({ userNas }) {
                             onChange={(e) => setNewChain({ ...newChain, nomchaine: e.target.value })}
                         />
                         <TextField
-                            label="Nombre de chambres"
+                            label="Nombre d'hôtels"
                             variant="outlined"
                             value={newChain.nombrehotels}
                             disabled
