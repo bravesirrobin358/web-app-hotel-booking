@@ -191,25 +191,31 @@ export function Chambre({ userNas }) {
     };
 
     async function reserveRoom(userNas) {
-        try {
-            const reservationId = uuidv4();
 
-            const response = await axios({
-                method: 'post',
-                url: '/chambre/reserver',
-                data: {
-                    id: reservationId,
-                    userNas: userNas,
-                    roomNumber: room.numero,
-                    hotelName: room.nomhotel,
-                    startDate: startDate.format("YYYY-MM-DD"),
-                    endDate: endDate.format("YYYY-MM-DD"),
-                    reservationDate: dayjs().format("YYYY-MM-DD")
-                }
-            });
-
-        } catch (error) {
-            console.error(error);
+        if (startDate.isAfter(endDate)) {
+            setSnackbarSeverity('error');
+            setSnackbarMessage('La date de début ne peut pas être après la date de fin.');
+            setSnackbarOpen(true);
+        } else {
+            try {
+                const reservationId = uuidv4();
+    
+                const response = await axios({
+                    method: 'post',
+                    url: '/chambre/reserver',
+                    data: {
+                        id: reservationId,
+                        userNas: userNas,
+                        roomNumber: room.numero,
+                        hotelName: room.nomhotel,
+                        startDate: startDate.format("YYYY-MM-DD"),
+                        endDate: endDate.format("YYYY-MM-DD"),
+                        reservationDate: dayjs().format("YYYY-MM-DD")
+                    }
+                });
+            } catch (error) {
+                console.error(error);
+            }
         }
     }
 
@@ -344,6 +350,7 @@ export function Chambre({ userNas }) {
                                         label="Date début"
                                         value={startDate}
                                         minDate={dayjs()}
+                                        maxDate={endDate}
                                         sx={{ margin: '0 1rem 1rem 0' }}
                                         onChange={(newValue) => handleStartDateChange(newValue)}
                                         shouldDisableDate={disableExistingReservations}
